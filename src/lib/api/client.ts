@@ -519,6 +519,7 @@ export class CommunityApiClient {
       assigned_to?: string;
       due_date?: string | null;
       status?: string;
+      feedback?: string | null;
     }
   ): Promise<ApiResult<TaskRecord>> {
     return this.patch<TaskRecord>(
