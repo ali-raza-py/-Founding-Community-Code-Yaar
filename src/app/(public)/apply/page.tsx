@@ -128,13 +128,23 @@ export default function ApplyPage() {
     ? new URLSearchParams(window.location.search).get("ref")
     : null;
   const storedRef = typeof window !== "undefined"
-    ? (() => { try { return window.sessionStorage.getItem(COHORT_REFERRAL_KEY); } catch { return null; } })()
+    ? (() => {
+        try {
+          return (
+            window.sessionStorage.getItem(COHORT_REFERRAL_KEY) ??
+            window.localStorage.getItem(COHORT_REFERRAL_KEY)
+          );
+        } catch {
+          return null;
+        }
+      })()
     : null;
   const referralCode = useMemo(() => {
     if (refFromUrl) {
       const code = extractReferralCode(refFromUrl);
       if (code) {
         try { window.sessionStorage.setItem(COHORT_REFERRAL_KEY, code); } catch {}
+        try { window.localStorage.setItem(COHORT_REFERRAL_KEY, code); } catch {}
         return code;
       }
     }
@@ -243,6 +253,24 @@ export default function ApplyPage() {
         return;
       }
 
+      // Resolve the referral attribution before submission so a valid code is
+      // never dropped because the async lookup had not finished yet.
+      let resolvedAmbassador = referredByAmbassador;
+      if (referralCode && !resolvedAmbassador) {
+        try {
+          const lookup = await communityApi.getReferralLookup(referralCode);
+          if (lookup.ok && lookup.data?.valid && lookup.data.ambassador?.name) {
+            resolvedAmbassador = { code: referralCode, name: lookup.data.ambassador.name };
+            setReferredByAmbassador(resolvedAmbassador);
+            setReferralLookupState("resolved");
+          } else {
+            setReferralLookupState("invalid");
+          }
+        } catch {
+          setReferralLookupState("invalid");
+        }
+      }
+
       // Build the backend-compatible submission payload.
       const applicationAnswers: Record<string, string> = {
         age: String(values.age ?? ""),
@@ -273,10 +301,10 @@ export default function ApplyPage() {
         city: values.city,
         application_answers: applicationAnswers,
         // Only a server-validated referral code creates confirmed attribution.
-        referral_code: referredByAmbassador?.code ?? "",
+        referral_code: resolvedAmbassador?.code ?? "",
         // Manual entry without a validated link is recorded as a note, not
         // confirmed ambassador attribution.
-        referred_by_name: referredByAmbassador ? "" : manualReferredByName.trim(),
+        referred_by_name: resolvedAmbassador ? "" : manualReferredByName.trim(),
         turnstile_token: turnstileToken ?? "",
         idempotency_key: submissionIdRef.current,
       };
@@ -290,6 +318,8 @@ export default function ApplyPage() {
         if (result.ok) {
           markSubmittedThisSession();
           clearDraft();
+          try { window.sessionStorage.removeItem(COHORT_REFERRAL_KEY); } catch {}
+          try { window.localStorage.removeItem(COHORT_REFERRAL_KEY); } catch {}
           setTurnstileToken(null);
           setStatus({ state: "success", reference: result.data.id ?? null });
         } else {

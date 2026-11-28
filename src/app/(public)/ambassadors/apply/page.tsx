@@ -2,6 +2,7 @@
 
 import {
   useCallback,
+  useEffect,
   useRef,
   useState,
 } from "react";
@@ -27,6 +28,7 @@ import {
   ambassadorAgreementSchema,
 } from "@/lib/validation";
 import { communityApi } from "@/lib/api/client";
+import { extractReferralCode, COHORT_REFERRAL_KEY } from "@/lib/referral";
 import { Button } from "@/components/ui/button";
 import { Field, Input, Select, Textarea } from "@/components/ui/field";
 import { Section, SectionInner } from "@/components/ui/section";
@@ -124,9 +126,42 @@ export default function AmbassadorApplyPage() {
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [status, setStatus] = useState<ReturnType<typeof emptyStatus>>(emptyStatus);
 
+  // Referral attribution (mirrors the cohort apply page).
+  const [referredByAmbassador, setReferredByAmbassador] = useState<{ code: string; name: string } | null>(null);
+  const [referralLookupState, setReferralLookupState] = useState<"idle" | "checking" | "resolved" | "invalid">("idle");
+
   const submissionIdRef = useRef<string>(crypto.randomUUID());
   const turnstileRef = useRef<TurnstileHandle>(null);
   const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
+
+  const refFromUrl = typeof window !== "undefined" ? new URLSearchParams(window.location.search).get("ref") : null;
+  const storedRef = typeof window !== "undefined"
+    ? (() => { try { return window.sessionStorage.getItem(COHORT_REFERRAL_KEY) ?? window.localStorage.getItem(COHORT_REFERRAL_KEY); } catch { return null; } })()
+    : null;
+  const referralCode = (refFromUrl ? (extractReferralCode(refFromUrl) ?? null) : null) ?? storedRef;
+
+  useEffect(() => {
+    if (typeof window === "undefined" || !referralCode) return;
+    if (refFromUrl) {
+      const code = extractReferralCode(refFromUrl);
+      if (code) {
+        try { window.sessionStorage.setItem(COHORT_REFERRAL_KEY, code); } catch {}
+        try { window.localStorage.setItem(COHORT_REFERRAL_KEY, code); } catch {}
+      }
+    }
+    setReferralLookupState("checking");
+    communityApi
+      .getReferralLookup(referralCode)
+      .then((res) => {
+        if (res.ok && res.data?.valid && res.data.ambassador?.name) {
+          setReferredByAmbassador({ code: referralCode, name: res.data.ambassador.name });
+          setReferralLookupState("resolved");
+        } else {
+          setReferralLookupState("invalid");
+        }
+      })
+      .catch(() => setReferralLookupState("invalid"));
+  }, [referralCode, refFromUrl]);
 
   const programId = typeof window !== "undefined"
     ? (process.env.NEXT_PUBLIC_PROGRAM_ID_AMBASSADOR ?? "")
@@ -221,7 +256,24 @@ export default function AmbassadorApplyPage() {
         return;
       }
 
-      const request = {
+          // Resolve referral attribution before submission.
+      let resolvedAmbassador = referredByAmbassador;
+      if (referralCode && !resolvedAmbassador) {
+        try {
+          const lookup = await communityApi.getReferralLookup(referralCode);
+          if (lookup.ok && lookup.data?.valid && lookup.data.ambassador?.name) {
+            resolvedAmbassador = { code: referralCode, name: lookup.data.ambassador.name };
+            setReferredByAmbassador(resolvedAmbassador);
+            setReferralLookupState("resolved");
+          } else {
+            setReferralLookupState("invalid");
+          }
+        } catch {
+          setReferralLookupState("invalid");
+        }
+      }
+
+  const request = {
         program_id: programId,
         applicant_name: values.fullName,
         email: values.email,
@@ -256,7 +308,7 @@ export default function AmbassadorApplyPage() {
           consentDataProcessing: String(values.consentDataProcessing ?? ""),
           guardianConsent: String(values.guardianConsent ?? ""),
         },
-        referral_code: "",
+        referral_code: resolvedAmbassador?.code ?? "",
         turnstile_token: turnstileToken ?? "",
         idempotency_key: submissionIdRef.current,
       };
@@ -269,6 +321,8 @@ export default function AmbassadorApplyPage() {
 
         if (result.ok) {
           setTurnstileToken(null);
+          try { window.sessionStorage.removeItem(COHORT_REFERRAL_KEY); } catch {}
+          try { window.localStorage.removeItem(COHORT_REFERRAL_KEY); } catch {}
           setStatus({ state: "success", reference: result.data.id ?? null });
         } else {
           const err = result.error;
