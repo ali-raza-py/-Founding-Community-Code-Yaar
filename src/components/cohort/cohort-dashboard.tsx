@@ -128,7 +128,10 @@ export default function CohortDashboard() {
   ).length;
 
   const participantName =
-    participant?.profiles?.full_name ?? user?.email?.split("@")[0] ?? "Member";
+    (participant as any)?.full_name ||
+    participant?.profiles?.full_name ||
+    user?.email?.split("@")[0] ||
+    "Member";
 
   return (
     <div className="space-y-8">
@@ -326,7 +329,7 @@ export default function CohortDashboard() {
         <div className="rounded-xl border border-line bg-surface p-5 sm:p-6">
           <p className="text-sm text-ink">
             <span className="font-semibold">Name:</span>{" "}
-            {participant.profiles?.full_name ?? user?.email?.split("@")[0] ?? "—"}
+            {(participant as any)?.full_name || participant.profiles?.full_name || user?.email?.split("@")[0] || "—"}
           </p>
           <p className="text-sm text-ink">
             <span className="font-semibold">Email:</span>{" "}

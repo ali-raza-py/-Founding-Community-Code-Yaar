@@ -194,7 +194,7 @@ export default function AdminDashboardPage() {
           id: `ref-${r.id}`,
           type: "referral",
           label: "Referral registered",
-          detail: `${r.participants?.profiles?.full_name || "—"} — ${r.referral_code}`,
+          detail: `${r.participants?.full_name || r.participants?.profiles?.full_name || "—"} — ${r.referral_code}`,
           time: r.created_at,
         });
       }
@@ -205,7 +205,7 @@ export default function AdminDashboardPage() {
           id: `participant-${p.id}`,
           type: "registration",
           label: "Participant registered",
-          detail: `${p.profiles?.full_name || "—"} — ${p.programs?.name || "—"}`,
+          detail: `${p.full_name || p.profiles?.full_name || "—"} — ${p.programs?.name || "—"}`,
           time: p.created_at,
         });
       }

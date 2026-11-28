@@ -197,8 +197,8 @@ export default function FoundingCohortPage() {
                     onClick={() => void router.push(`/admin/participants/detail?id=${p.id}`)}
                     className="cursor-pointer"
                   >
-                    <TableCell>{p.profiles?.full_name || "—"}</TableCell>
-                    <TableCell className="text-ink-muted">{p.profiles?.email || "—"}</TableCell>
+                    <TableCell>{p.full_name || p.profiles?.full_name || "—"}</TableCell>
+                    <TableCell className="text-ink-muted">{p.email || p.profiles?.email || "—"}</TableCell>
                     <TableCell><StatusBadge status={p.participant_status} /></TableCell>
                     <TableCell className="text-ink-muted">
                       {p.joined_at ? new Date(p.joined_at).toLocaleDateString() : "—"}

@@ -48,8 +48,8 @@ export default function AmbassadorsPage() {
       const ref = byUser.get(p.user_id ?? p.id);
       return {
         id: p.id,
-        name: p.profiles?.full_name || "—",
-        email: p.profiles?.email || "—",
+        name: p.full_name || p.profiles?.full_name || "—",
+        email: p.email || p.profiles?.email || "—",
         status: p.participant_status ?? null,
         joinedAt: p.joined_at ?? null,
         referralCode: ref?.referral_code ?? null,

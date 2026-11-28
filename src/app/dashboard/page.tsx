@@ -130,7 +130,10 @@ export default function DashboardPage() {
   }
 
   const participantName =
-    participant?.profiles?.full_name ?? user?.email?.split("@")[0] ?? "Member";
+    (participant as any)?.full_name ||
+    participant?.profiles?.full_name ||
+    user?.email?.split("@")[0] ||
+    "Member";
 
   return (
     <ParticipantLayout

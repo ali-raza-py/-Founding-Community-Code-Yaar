@@ -142,7 +142,11 @@ export default function AmbassadorDashboard() {
   const pendingTasks = tasks.filter((t) => t.status !== "completed" && t.status !== "approved").length;
   const completedTasks = tasks.filter((t) => t.status === "completed" || t.status === "approved").length;
 
-  const participantName = participant?.profiles?.full_name ?? user?.email?.split("@")[0] ?? "Ambassador";
+  const participantName =
+    (participant as any)?.full_name ||
+    participant?.profiles?.full_name ||
+    user?.email?.split("@")[0] ||
+    "Ambassador";
 
   return (
     <div className="space-y-8">
@@ -407,7 +411,7 @@ export default function AmbassadorDashboard() {
         <div className="rounded-xl border border-line bg-surface p-5 sm:p-6">
           <p className="text-sm text-ink">
             <span className="font-semibold">Name:</span>{" "}
-            {participant?.profiles?.full_name ?? user?.email?.split("@")[0] ?? "—"}
+            {(participant as any)?.full_name || participant?.profiles?.full_name || user?.email?.split("@")[0] || "—"}
           </p>
           <p className="text-sm text-ink">
             <span className="font-semibold">Email:</span>{" "}
