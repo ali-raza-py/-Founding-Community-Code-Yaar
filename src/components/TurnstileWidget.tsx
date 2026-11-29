@@ -90,7 +90,7 @@ export const TurnstileWidget = forwardRef<TurnstileHandle, TurnstileProps>(
     // Render the widget when ready.
     useEffect(() => {
       if (!ready || !siteKey || !containerRef.current || typeof window === "undefined") return;
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+       
       const turnstile = (window as any).turnstile;
       if (!turnstile) return;
 

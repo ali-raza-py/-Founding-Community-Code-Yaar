@@ -1,9 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { Bell, LayoutDashboard, LogOut, Menu } from "lucide-react";
-import { useCallback, useMemo } from "react";
+import { useMemo } from "react";
 
 import { useAuth } from "@/lib/api/auth";
 import { Button } from "@/components/ui/button";
@@ -23,7 +22,6 @@ export function DashboardHeader({
   onMenuClick,
 }: DashboardHeaderProps) {
   const { user, signOut } = useAuth();
-  const pathname = usePathname();
 
   const crumbs = useMemo(() => {
     if (!breadcrumb || breadcrumb.length === 0) return null;
