@@ -7,6 +7,7 @@ import { FoundingHero } from "@/components/sections/hero";
 import { JourneySection } from "@/components/sections/journey";
 import { MissionSection } from "@/components/sections/mission";
 import { PrinciplesSection } from "@/components/sections/principles";
+import TextLoop from "@/components/TextLoop";
 import { SITE_URL } from "@/lib/constants";
 
 const description =
@@ -31,6 +32,28 @@ export default function HomePage() {
   return (
     <>
       <FoundingHero />
+      <div className="py-6 md:py-8">
+        <TextLoop
+          text="THINK • BUILD • EVOLVE"
+          shape="wave"
+          speed={65}
+          direction="forward"
+          separator="✦"
+          curviness={42}
+          tilt={0}
+          fontSize={42}
+          fontWeight={750}
+          letterSpacing={2}
+          uppercase
+          ribbon={false}
+          edgeFade={0.7}
+          cross={false}
+          draggable={false}
+          scrollBoost={0}
+          outline={false}
+          pauseOnHover
+        />
+      </div>
       <MissionSection />
       <PrinciplesSection />
       <BenefitsSection />

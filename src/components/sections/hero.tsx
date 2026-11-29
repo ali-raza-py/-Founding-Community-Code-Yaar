@@ -80,26 +80,6 @@ export function FoundingHero() {
           </p>
         </div>
       </SectionInner>
-      <div className="w-full mt-8">
-        <TextLoop
-          text="Think Build Evolve"
-          shape="wave"
-          speed={60}
-          direction="forward"
-          separator="✦"
-          curviness={90}
-          tilt={-3}
-          fontSize={24}
-          fontWeight={700}
-          letterSpacing={2}
-          uppercase
-          ribbon
-          ribbonColor="#10b981"
-          ribbonWidth={48}
-          edgeFade={0.3}
-          pauseOnHover
-        />
-      </div>
     </Section>
   );
 }
