@@ -90,7 +90,7 @@ export default function ForgotPasswordPage() {
         <div className="mx-auto text-center">
           <AuthLogo className="mx-auto mb-6" />
           <Mail className="mx-auto size-8 mb-4 text-ink-muted" />
-          <h2 className="type-display text-ink">Forgot password?</h2>
+          <h1 className="type-display text-ink">Forgot password?</h1>
           <p className="type-body-muted mt-2 max-w-[22rem] mx-auto">
             Enter your email address and we&rsquo;ll send you a secure link to
             reset your password.

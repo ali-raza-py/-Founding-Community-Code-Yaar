@@ -258,6 +258,14 @@
     letter-spacing: -0.03em;
   }
 
+  /* Page-level <h1> that keeps the size of the former <h2> page title. */
+  .page-title {
+    font-size: clamp(1.5rem, 3vw, 2.25rem);
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+  }
+
   .type-lead {
     font-size: clamp(1.125rem, 1.6vw, 1.25rem);
     line-height: 1.75;

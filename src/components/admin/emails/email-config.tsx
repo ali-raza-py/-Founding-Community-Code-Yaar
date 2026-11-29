@@ -72,38 +72,7 @@ export function EmailConfig({ refresh }: EmailConfigProps) {
     // Focus is managed by ConfirmDialog on open; input focused after mount.
   };
 
-  const handleConfirmTest = useCallback(async () => {
-    if (!accessToken || !recipient.trim()) return;
-    setDialogOpen(false);
-    setSending(true);
-    setTestResult(null);
-
-    // Generate test email content automatically — the test-email flow does not
-    // depend on the email composer or editor being populated.
-    const content = buildTestEmailContent(recipient.trim());
-    const res = await communityApi.postAdminEmailTest(accessToken, {
-      recipient: recipient.trim(),
-      subject: content.subject,
-      html: content.html,
-      text: content.text,
-    });
-    setSending(false);
-    if (res.ok) {
-      setTestResult({
-        success: true,
-        message: `Test email sent to ${recipient}.${res.data.messageId ? ` Provider message ID: ${res.data.messageId}` : ""}`,
-      });
-      void loadConfig();
-    } else {
-      setTestResult({
-        success: false,
-        message: formatTestError(res.error),
-      });
-    }
-    setRecipient("");
-  }, [accessToken, recipient, loadConfig]);
-
-  const formatTestError = (error: {
+  const formatTestError = useCallback((error: {
     reason?: string;
     code?: string;
     message?: string | null;
@@ -133,7 +102,38 @@ export function EmailConfig({ refresh }: EmailConfigProps) {
       default:
         return error.message || "Failed to send test email."
     }
-  }
+  }, []);
+
+  const handleConfirmTest = useCallback(async () => {
+    if (!accessToken || !recipient.trim()) return;
+    setDialogOpen(false);
+    setSending(true);
+    setTestResult(null);
+
+    // Generate test email content automatically — the test-email flow does not
+    // depend on the email composer or editor being populated.
+    const content = buildTestEmailContent(recipient.trim());
+    const res = await communityApi.postAdminEmailTest(accessToken, {
+      recipient: recipient.trim(),
+      subject: content.subject,
+      html: content.html,
+      text: content.text,
+    });
+    setSending(false);
+    if (res.ok) {
+      setTestResult({
+        success: true,
+        message: `Test email sent to ${recipient}.${res.data.messageId ? ` Provider message ID: ${res.data.messageId}` : ""}`,
+      });
+      void loadConfig();
+    } else {
+      setTestResult({
+        success: false,
+        message: formatTestError(res.error),
+      });
+    }
+    setRecipient("");
+  }, [accessToken, recipient, loadConfig, formatTestError]);
 
   if (loading) {
     return (

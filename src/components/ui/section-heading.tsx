@@ -5,7 +5,7 @@ export interface SectionHeadingProps extends React.HTMLAttributes<HTMLHeadingEle
   eyebrow?: string;
   title: string;
   description?: string | React.ReactNode;
-  tag?: "h2" | "h3";
+  tag?: "h1" | "h2" | "h3";
 }
 
 export function SectionHeading({
@@ -22,7 +22,7 @@ export function SectionHeading({
       {eyebrow && (
         <p className="type-label mb-1">{eyebrow}</p>
       )}
-      <Tag className="mb-3">{title}</Tag>
+      <Tag className={cn("mb-3", tag === "h1" && "page-title")}>{title}</Tag>
       {description && (
         <p className="type-body-muted">{description}</p>
       )}

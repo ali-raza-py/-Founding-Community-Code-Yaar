@@ -429,7 +429,7 @@ export default function AmbassadorApplyPage() {
       <SectionInner className="max-w-[64rem]">
         <div className="mb-10">
           <p className="type-label mb-1">Ambassador Application</p>
-          <h2 className="mb-2">Apply to Become a Code Yaar Global Ambassador</h2>
+          <h1 className="page-title mb-2">Apply to Become a Code Yaar Global Ambassador</h1>
           <p className="type-body-muted">
             Tell us about yourself, your community and how you would contribute
             to the Code Yaar global community.
@@ -460,7 +460,7 @@ export default function AmbassadorApplyPage() {
                 style={{ width: `${(step / AMBASSADOR_TOTAL_STEPS) * 100}%` }}
               />
             </div>
-            <div className="flex justify-between mt-2 text-[0.7rem] font-medium">
+            <div className="flex flex-wrap justify-between gap-x-3 gap-y-1 mt-2 text-[0.7rem] font-medium">
               {AMBASSADOR_STEP_LABELS.map((label, index) => (
                 <span
                   key={label}

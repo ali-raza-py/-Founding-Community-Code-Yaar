@@ -28,6 +28,7 @@ export default function FAQPage() {
     <Section padded>
       <SectionInner>
         <SectionHeading
+          tag="h1"
           eyebrow="Frequently asked questions"
           title="Questions about The First 100"
           description="Honest answers. If something is not decided yet, we say so."

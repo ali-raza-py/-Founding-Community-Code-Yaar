@@ -28,6 +28,7 @@ export default function CohortPage() {
       <Section padded>
         <SectionInner>
           <SectionHeading
+            tag="h1"
             eyebrow="The First 100"
             title="What is the Founding Cohort?"
             description={

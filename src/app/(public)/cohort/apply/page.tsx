@@ -58,7 +58,9 @@ function CohortApplyContent() {
             </div>
           )}
           <p className="type-body-muted mb-10">
-            Redirecting you to the application form&hellip;
+            {referralCode
+              ? "Redirecting you to the application form…"
+              : "Continue to the application form to apply."}
           </p>
           {!referralCode && (
             <Link

@@ -43,6 +43,7 @@ export default function AboutPage() {
       <Section padded>
         <SectionInner>
           <SectionHeading
+            tag="h1"
             eyebrow="About Code Yaar"
             title="A practical programming education, built with the community."
             description={

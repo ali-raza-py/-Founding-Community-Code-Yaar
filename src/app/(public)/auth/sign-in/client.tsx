@@ -179,7 +179,7 @@ export default function SignInPageClient() {
       form={
         <form onSubmit={handleSubmit} className="space-y-5">
           <div>
-            <h2 className="type-display text-ink">Welcome back</h2>
+            <h1 className="type-display text-ink">Welcome back</h1>
             <p className="type-body-muted mt-2">
               Sign in to continue your journey with Code Yaar.
             </p>

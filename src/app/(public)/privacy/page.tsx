@@ -27,6 +27,7 @@ export default function PrivacyPage() {
     <Section padded>
       <SectionInner>
         <SectionHeading
+          tag="h1"
           eyebrow="Privacy information"
           title="How your application is handled"
           description={privacyStatus}

@@ -84,6 +84,7 @@ export default function OpportunitiesPage() {
       <Section padded>
         <SectionInner>
           <SectionHeading
+            tag="h1"
             eyebrow="Opportunities"
             title="Two programmes. One community."
             description={

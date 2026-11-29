@@ -115,6 +115,14 @@ export default function AdminParticipantDetailPage() {
     loadParticipant();
   }, [loadParticipant]);
 
+  const profilesByUserId = useMemo(() => {
+    const map = new Map<string, { full_name: string | null; email: string | null; role: string | null }>();
+    for (const p of profiles) {
+      if (p.email) map.set(p.email, p);
+    }
+    return map;
+  }, [profiles]);
+
   if (isLoading || loading) {
     return <LoadingState />;
   }
@@ -131,14 +139,6 @@ export default function AdminParticipantDetailPage() {
     return <ErrorState message={error || "Participant not found."} />;
   }
 
-  const profilesByUserId = useMemo(() => {
-    const map = new Map<string, { full_name: string | null; email: string | null; role: string | null }>();
-    for (const p of profiles) {
-      if (p.email) map.set(p.email, p);
-    }
-    return map;
-  }, [profiles]);
-
   const np = normalizeParticipant(
     {
       ...participant,
@@ -149,7 +149,7 @@ export default function AdminParticipantDetailPage() {
         ? { name: participant.programs.name ?? null, slug: participant.programs.slug ?? null }
         : null,
     },
-    profilesByUserId,
+    new Map(profiles.filter((p) => p.email).map((p) => [p.email as string, p])),
   );
 
   const primaryMembership = memberships.find((m) => m.program === np.programme);

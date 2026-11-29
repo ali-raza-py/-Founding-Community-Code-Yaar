@@ -257,7 +257,7 @@ const RESEND_COOLDOWN_MS = 60_000;
         brand={
           <div className="flex flex-col items-start lg:items-center gap-6 text-center lg:text-center">
             <AuthLogo />
-            <h2 className="type-display text-ink">Check your inbox</h2>
+            <h1 className="type-display text-ink">Check your inbox</h1>
             <p className="type-body-muted max-w-[22rem]">
               We&rsquo;ve sent a verification link to your email address. Verify your email to activate your Code Yaar account.
             </p>
@@ -327,7 +327,7 @@ const RESEND_COOLDOWN_MS = 60_000;
       form={
         <form onSubmit={handleSubmit} className="space-y-5">
           <div>
-            <h2 className="type-display text-ink">Create an account</h2>
+            <h1 className="type-display text-ink">Create an account</h1>
             <p className="type-body-muted mt-2">
               Join the Code Yaar Founding Community.
             </p>

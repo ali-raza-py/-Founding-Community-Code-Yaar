@@ -440,7 +440,7 @@ export default function ApplyPage() {
       <SectionInner className="max-w-[60rem]">
         <div className="mb-10">
           <p className="type-label mb-1">Application</p>
-          <h2 className="mb-2">Apply to The First 100</h2>
+          <h1 className="page-title mb-2">Apply to The First 100</h1>
           <p className="type-body-muted">
             Five steps, about ten minutes. You can save and return — your
             answers stay in your browser until you submit.
@@ -486,7 +486,7 @@ export default function ApplyPage() {
                 style={{ width: `${(step / TOTAL_STEPS) * 100}%` }}
               />
             </div>
-            <div className="flex justify-between mt-2">
+            <div className="flex flex-wrap justify-between gap-x-3 gap-y-1 mt-2">
               {STEP_LABELS.map((label, index) => (
                 <span
                   key={label}

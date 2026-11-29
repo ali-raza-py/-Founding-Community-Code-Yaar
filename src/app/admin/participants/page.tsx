@@ -36,7 +36,7 @@ export default function AdminParticipantsPage() {
   const [selectedUserId, setSelectedUserId] = useState("");
   const [selectedProgramId, setSelectedProgramId] = useState("");
   const [selectedApplicationId, setSelectedApplicationId] = useState("");
-  const pageRef = useRef(1);
+  const [page, setPage] = useState(1);
   const [updateLoading, setUpdateLoading] = useState<string | null>(null);
   const [participantStatus, setParticipantStatus] = useState<"active" | "inactive" | "suspended" | "graduated">("active");
 
@@ -87,7 +87,7 @@ export default function AdminParticipantsPage() {
     if (partRes.ok) {
       setParticipants(partRes.data.items);
       setMeta(partRes.data.meta);
-      pageRef.current = page;
+      setPage(page);
     } else {
       setError(partRes.error.message);
     }
@@ -414,18 +414,18 @@ export default function AdminParticipantsPage() {
           <div className="flex items-center gap-2">
             <Button
               onClick={() => {
-                if (pageRef.current > 1) void loadParticipants(pageRef.current - 1);
+                if (page > 1) void loadParticipants(page - 1);
               }}
-              disabled={pageRef.current <= 1 || loading}
+              disabled={page <= 1 || loading}
               size="sm"
             >
               Prev
             </Button>
             <Button
               onClick={() => {
-                if (pageRef.current < meta.totalPages) void loadParticipants(pageRef.current + 1);
+                if (page < meta.totalPages) void loadParticipants(page + 1);
               }}
-              disabled={pageRef.current >= meta.totalPages || loading}
+              disabled={page >= meta.totalPages || loading}
               size="sm"
             >
               Next
