@@ -40,7 +40,7 @@ export function TextLoopLazy({
   }, []);
 
   return (
-    <div ref={holder} className={className}>
+    <div ref={holder} className={className} style={{ minHeight: "34.25rem" }}>
       {visible ? <DeferredTextLoop {...props} /> : null}
     </div>
   );
@@ -48,5 +48,6 @@ export function TextLoopLazy({
 
 const DeferredTextLoop = dynamic(() => import("@/components/TextLoop"), {
   ssr: false,
-  loading: () => <div className="min-h-[8rem]" aria-hidden="true" />,
+  // Match the component's rendered height so mounting it never shifts the page.
+  loading: () => <div className="h-[34.25rem]" aria-hidden="true" />,
 });

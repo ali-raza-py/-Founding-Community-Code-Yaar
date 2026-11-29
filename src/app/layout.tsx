@@ -7,7 +7,10 @@ const montserrat = Montserrat({
   variable: "--font-montserrat",
   subsets: ["latin"],
   weight: ["500", "700"],
-  display: "swap",
+  // Keep line metrics stable: a late swap of the display face reflows long
+  // headings and causes layout shift on the homepage.
+  display: "optional",
+  adjustFontFallback: true,
 });
 
 const archivoBlack = Archivo_Black({
