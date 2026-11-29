@@ -145,7 +145,7 @@ export function DashboardSidebar({
               title="Code Yaar"
             >
               <Image
-                src="/brand/logo-mark.webp"
+                src="/brand/logo-mark-64.webp"
                 alt=""
                 width={20}
                 height={20}

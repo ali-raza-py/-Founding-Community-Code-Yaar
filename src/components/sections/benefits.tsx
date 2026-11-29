@@ -54,7 +54,7 @@ export function BenefitsSection() {
               <span className="type-label block mb-2">
                 {index + 1}
               </span>
-              <h4 className="mb-2">{benefit.title}</h4>
+              <h3 className="mb-2 text-base font-semibold text-ink">{benefit.title}</h3>
               <p className="type-body">{benefit.detail}</p>
             </div>
           ))}

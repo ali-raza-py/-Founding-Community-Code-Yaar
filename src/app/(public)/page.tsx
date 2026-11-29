@@ -7,7 +7,7 @@ import { FoundingHero } from "@/components/sections/hero";
 import { JourneySection } from "@/components/sections/journey";
 import { MissionSection } from "@/components/sections/mission";
 import { PrinciplesSection } from "@/components/sections/principles";
-import TextLoop from "@/components/TextLoop";
+import { TextLoopLazy } from "@/components/TextLoopLazy";
 import { SITE_URL } from "@/lib/constants";
 
 const description =
@@ -33,7 +33,7 @@ export default function HomePage() {
     <>
       <FoundingHero />
       <div className="py-6 md:py-8">
-        <TextLoop
+        <TextLoopLazy
           text="THINK • BUILD • EVOLVE"
           shape="wave"
           speed={65}
@@ -58,7 +58,7 @@ export default function HomePage() {
       <PrinciplesSection />
       <BenefitsSection />
       <div className="py-8 md:py-12 overflow-hidden">
-        <TextLoop
+        <TextLoopLazy
           text="CODE YAAR • GLOBAL BUILDERS • THINK BUILD EVOLVE"
           shape="wave"
           speed={90}

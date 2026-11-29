@@ -19,7 +19,7 @@ export function Wordmark({
       aria-label="Code Yaar Home"
     >
       <Image
-        src="/brand/logo-mark.webp"
+        src="/brand/logo-mark-64.webp"
         alt=""
         width={24}
         height={24}
