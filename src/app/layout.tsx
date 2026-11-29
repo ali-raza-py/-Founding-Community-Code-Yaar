@@ -6,7 +6,7 @@ import "./globals.css";
 const montserrat = Montserrat({
   variable: "--font-montserrat",
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
+  weight: ["500", "700"],
   display: "swap",
 });
 
@@ -87,6 +87,7 @@ export default function RootLayout({
           href="/brand/hero-mesh.webp"
           fetchPriority="high"
         />
+
       </head>
       <body className="flex min-h-screen flex-col antialiased">
         <a

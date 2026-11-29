@@ -89,7 +89,8 @@ export function AnimatedHeroBackground() {
   return (
     <div ref={backgroundRef} className={styles.background} aria-hidden="true">
       <div className={styles.grid} />
-      <div className={styles.mesh} />
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/brand/hero-mesh.webp" alt="" className={styles.mesh} fetchPriority="high" />
       <div className={`${styles.wash} ${styles.washLeft}`} />
       <div className={`${styles.wash} ${styles.washRight}`} />
     </div>

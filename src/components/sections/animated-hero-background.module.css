@@ -82,7 +82,9 @@
   position: absolute;
   inset: auto 0 0;
   block-size: clamp(5rem, 13vw, 15rem);
-  background: url("/brand/hero-mesh.webp") center bottom / 100% auto no-repeat;
+  inline-size: 100%;
+  object-fit: cover;
+  object-position: center bottom;
   opacity: 0.64;
   mask-image:
     linear-gradient(to bottom, transparent, #000 25% 62%, transparent),
