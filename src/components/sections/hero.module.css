@@ -17,31 +17,21 @@
 }
 
 .heading {
-  position: relative;
-  max-inline-size: 100%;
   font-family: var(--font-display-heavy), var(--font-display), sans-serif;
-  font-size: clamp(3.5rem, 8.5vw, 8.5rem);
+  font-size: clamp(4rem, 10vw, 10rem);
   font-weight: 900;
-  line-height: 0.88;
+  line-height: 0.95;
   letter-spacing: -0.075em;
   text-transform: uppercase;
+  white-space: nowrap;
 }
 
-.headingOutline {
-  position: absolute;
-  inset: 0;
-  font-family: var(--font-display-heavy), var(--font-display), sans-serif;
-  font-size: clamp(3.5rem, 8.5vw, 8.5rem);
-  font-weight: 900;
-  line-height: 0.88;
-  letter-spacing: -0.075em;
-  text-transform: uppercase;
-  color: transparent;
-  -webkit-text-stroke: 1px rgba(16, 185, 129, 0.12);
-  pointer-events: none;
-  user-select: none;
-  z-index: -1;
-  transform: translate(4px, 4px);
+.code {
+  color: #14211C;
+}
+
+.yaar {
+  color: #07875F;
 }
 
 .description {
