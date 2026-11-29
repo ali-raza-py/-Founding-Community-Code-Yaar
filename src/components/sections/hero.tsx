@@ -19,6 +19,40 @@ export function FoundingHero() {
       <AnimatedHeroBackground />
       <SectionInner className={styles.content}>
         <div className={styles.intro}>
+          <div style={{ width: '100%', height: '120px', position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem' }} className="mb-4">
+            <div style={{ width: '50%', height: '100%', position: 'relative' }}>
+              <TechText
+                text="CODE"
+                fontWeight={900}
+                fontSize={120}
+                reveal="letter"
+                dashLength={4}
+                dashGap={2}
+                specks={15}
+                intro="type"
+                introDuration={2}
+                clickKick
+                guides={false}
+                color="#14211C"
+              />
+            </div>
+            <div style={{ width: '50%', height: '100%', position: 'relative' }}>
+              <TechText
+                text="YAAR"
+                fontWeight={900}
+                fontSize={120}
+                reveal="letter"
+                dashLength={4}
+                dashGap={2}
+                specks={15}
+                intro="type"
+                introDuration={2}
+                clickKick
+                guides={false}
+                color="#07875F"
+              />
+            </div>
+          </div>
           <p className={cn("type-label text-ink", styles.ruledLabel)}>
             <span>Code Yaar &mdash; Global Founding Community 2026&ndash;27</span>
           </p>
