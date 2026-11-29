@@ -57,6 +57,30 @@ export default function HomePage() {
       <MissionSection />
       <PrinciplesSection />
       <BenefitsSection />
+      <div className="py-8 md:py-12 overflow-hidden">
+        <TextLoop
+          text="CODE YAAR • GLOBAL BUILDERS • THINK BUILD EVOLVE"
+          shape="wave"
+          speed={90}
+          direction="forward"
+          separator="✦"
+          curviness={90}
+          tilt={0}
+          fontSize={46}
+          fontWeight={800}
+          letterSpacing={2}
+          uppercase
+          ribbon
+          ribbonColor="#07875F"
+          ribbonWidth={86}
+          edgeFade={0}
+          cross={false}
+          draggable={false}
+          scrollBoost={0}
+          outline={false}
+          pauseOnHover
+        />
+      </div>
       <CohortIntroSection />
       <JourneySection />
       <FinalCtaSection />
