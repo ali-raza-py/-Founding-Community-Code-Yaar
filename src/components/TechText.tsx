@@ -127,7 +127,13 @@ const TechText = ({
       invalidateLayout();
     };
 
-    const family = (s: any) => s.fontFamily || getComputedStyle(container).fontFamily || 'sans-serif';
+    const family = (s: any) => {
+      const raw = s.fontFamily ? String(s.fontFamily) : '';
+      const computed = getComputedStyle(container).fontFamily || 'sans-serif';
+      // Canvas cannot resolve CSS custom properties, so fall back to the
+      // container's computed font family when a var() is passed in.
+      return raw && !raw.includes('var(') ? raw : computed;
+    };
     const fontFor = (s: any, size: any) => `${s.fontWeight} ${size}px ${family(s)}`;
 
     const palette = (s: any) => {

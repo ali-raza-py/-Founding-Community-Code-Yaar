@@ -34,6 +34,27 @@
   color: #07875F;
 }
 
+.techHeading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  inline-size: max-content;
+  max-inline-size: 100%;
+}
+
+.techWord {
+  display: block;
+  position: relative;
+  block-size: clamp(4rem, 13vw, 12.5rem);
+  inline-size: calc(clamp(4rem, 13vw, 12.5rem) * 2.55);
+  flex: none;
+}
+
+.techWord + .techWord {
+  margin-inline-start: clamp(-1rem, -1vw, -0.25rem);
+}
+
 .description {
   max-inline-size: 34rem;
   font-size: clamp(1.0625rem, 0.95rem + 0.25vw, 1.25rem);

@@ -20,8 +20,53 @@ export function FoundingHero() {
       <SectionInner className={styles.content}>
         <div className={styles.intro}>
           <h1 id="founding-hero-title" className={styles.heading}>
-            <span className={styles.code}>CODE</span>{" "}
-            <span className={styles.yaar}>YAAR</span>
+            <span className="sr-only">Code Yaar</span>
+            <span aria-hidden="true" className={styles.techHeading}>
+              <span className={styles.techWord}>
+                <TechText
+                  text="CODE"
+                  fontFamily="var(--font-display-heavy), var(--font-display), sans-serif"
+                  fontWeight={900}
+                  fontSize={220}
+                  letterSpacing={-0.05}
+                  reveal="letter"
+                  dashLength={4}
+                  dashGap={2}
+                  specks={12}
+                  intro="type"
+                  introDuration={1.1}
+                  clickKick
+                  sweep={false}
+                  guides={false}
+                  labels={false}
+                  color="#14211C"
+                  accentColor="#14211C"
+                  style={{ fontFamily: "var(--font-display-heavy), var(--font-display), sans-serif" }}
+                />
+              </span>
+              <span className={styles.techWord}>
+                <TechText
+                  text="YAAR"
+                  fontFamily="var(--font-display-heavy), var(--font-display), sans-serif"
+                  fontWeight={900}
+                  fontSize={220}
+                  letterSpacing={-0.05}
+                  reveal="letter"
+                  dashLength={4}
+                  dashGap={2}
+                  specks={12}
+                  intro="type"
+                  introDuration={1.1}
+                  clickKick
+                  sweep={false}
+                  guides={false}
+                  labels={false}
+                  color="#07875F"
+                  accentColor="#07875F"
+                  style={{ fontFamily: "var(--font-display-heavy), var(--font-display), sans-serif" }}
+                />
+              </span>
+            </span>
           </h1>
           <p className={cn("type-label text-ink", styles.ruledLabel)}>
             <span>Code Yaar &mdash; Global Founding Community 2026&ndash;27</span>
