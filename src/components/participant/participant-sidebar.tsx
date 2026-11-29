@@ -226,17 +226,26 @@ export function ParticipantSidebar({ className }: ParticipantSidebarProps) {
   const isInCohortDashboard = pathname.startsWith("/cohort/dashboard");
   const isInAmbassadorDashboard = pathname.startsWith("/ambassador/dashboard");
 
+  const [hash, setHash] = useState("");
+  useEffect(() => {
+    const update = () => setHash(window.location.hash.replace("#", ""));
+    update();
+    window.addEventListener("hashchange", update);
+    return () => window.removeEventListener("hashchange", update);
+  }, []);
+
   const activeItem = useMemo(() => {
     for (const section of visibleSections) {
       const match = section.items.find((i) => {
-        const baseMatch = i.href === "/cohort/dashboard" && isInCohortDashboard;
-        const ambMatch = i.href === "/ambassador/dashboard" && isInAmbassadorDashboard;
-        return baseMatch || ambMatch;
+        if (i.href === "/cohort/dashboard" && !isInCohortDashboard) return false;
+        if (i.href === "/ambassador/dashboard" && !isInAmbassadorDashboard) return false;
+        const itemAnchor = i.anchor ?? "";
+        return itemAnchor === hash || (itemAnchor === "" && hash === "");
       });
       if (match) return match;
     }
     return null;
-  }, [pathname, visibleSections]);
+  }, [pathname, hash, visibleSections, isInCohortDashboard, isInAmbassadorDashboard]);
 
   if (isLoading || !isAuthenticated) {
     return null;
@@ -351,12 +360,11 @@ export function ParticipantSidebar({ className }: ParticipantSidebarProps) {
                   </h3>
                   {section.items.map((item) => {
                     const Icon = item.icon;
-                    const baseMatch =
-                      item.href === "/cohort/dashboard" && isInCohortDashboard;
-                    const ambMatch =
-                      item.href === "/ambassador/dashboard" &&
-                      isInAmbassadorDashboard;
-                    const isActive = baseMatch || ambMatch;
+                    const inRightSection =
+                      (item.href === "/cohort/dashboard" && isInCohortDashboard) ||
+                      (item.href === "/ambassador/dashboard" && isInAmbassadorDashboard);
+                    const itemAnchor = item.anchor ?? "";
+                    const isActive = inRightSection && (itemAnchor === hash || (itemAnchor === "" && hash === ""));
                     return (
                       <Link
                         key={item.href + item.label}

@@ -24,9 +24,9 @@ const jetbrainsMono = JetBrains_Mono({
   display: "swap",
 });
 
-const title = "Code Yaar | The First 100 — Global Founding Cohort";
+const title = "Code Yaar | The First 100 & Ambassador Programme";
 const description =
-  "Join Code Yaar's Global Founding Community — The First 100. A founding cohort of learners and aspiring developers worldwide, building practical skills together from day one.";
+  "Join Code Yaar's Global Founding Community — The First 100 cohort and Ambassador Programme. A founding community of learners and aspiring developers worldwide, building practical skills together from day one.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),

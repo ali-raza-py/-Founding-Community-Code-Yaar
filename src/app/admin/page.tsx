@@ -194,7 +194,7 @@ export default function AdminDashboardPage() {
           id: `ref-${r.id}`,
           type: "referral",
           label: "Referral registered",
-          detail: `${r.participants?.full_name || r.participants?.profiles?.full_name || "—"} — ${r.referral_code}`,
+          detail: `${r.participants?.profiles?.full_name || "—"} — ${r.referral_code}`,
           time: r.created_at,
         });
       }

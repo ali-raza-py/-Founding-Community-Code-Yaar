@@ -321,7 +321,10 @@ export const taskCreationSchema = z.object({
     .trim()
     .min(1, "Select a programme.")
     .uuid("The selected programme is invalid."),
-  assigned_to: z.string().uuid('Invalid participant selection.'),
+  assigned_to: z.union([
+    z.string().uuid('Invalid participant selection.'),
+    z.array(z.string().uuid('Invalid participant selection.')).min(1, 'Select at least one participant.'),
+  ]),
   due_date: z
     .string()
     .trim()
