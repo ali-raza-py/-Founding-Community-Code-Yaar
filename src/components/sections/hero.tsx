@@ -6,6 +6,8 @@ import { Section, SectionInner } from "@/components/ui/section";
 import { cn } from "@/lib/utils";
 
 import { AnimatedHeroBackground } from "./animated-hero-background";
+import TechText from "@/components/TechText";
+import TextLoop from "@/components/TextLoop";
 import styles from "./hero.module.css";
 
 const actionClassName =
@@ -17,6 +19,22 @@ export function FoundingHero() {
       <AnimatedHeroBackground />
       <SectionInner className={styles.content}>
         <div className={styles.intro}>
+          <div style={{ width: '100%', height: '120px', position: 'relative' }} className="mb-4">
+            <TechText
+              text="Code Yaar"
+              fontWeight={700}
+              fontSize={120}
+              reveal="letter"
+              dashLength={4}
+              dashGap={2}
+              specks={15}
+              intro="type"
+              introDuration={2}
+              clickKick
+              guides={false}
+              color="currentColor"
+            />
+          </div>
           <p className={cn("type-label text-ink", styles.ruledLabel)}>
             <span>Code Yaar &mdash; Global Founding Community 2026&ndash;27</span>
           </p>
@@ -62,6 +80,26 @@ export function FoundingHero() {
           </p>
         </div>
       </SectionInner>
+      <div className="w-full mt-8">
+        <TextLoop
+          text="Think Build Evolve"
+          shape="wave"
+          speed={60}
+          direction="forward"
+          separator="✦"
+          curviness={90}
+          tilt={-3}
+          fontSize={24}
+          fontWeight={700}
+          letterSpacing={2}
+          uppercase
+          ribbon
+          ribbonColor="#10b981"
+          ribbonWidth={48}
+          edgeFade={0.3}
+          pauseOnHover
+        />
+      </div>
     </Section>
   );
 }
