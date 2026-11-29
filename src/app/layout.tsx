@@ -50,13 +50,13 @@ export const metadata: Metadata = {
     title,
     description,
     url: "/",
-    images: [{ url: "/og-image.png" }],
+    images: [{ url: "/og-image.webp" }],
   },
   twitter: {
     card: "summary_large_image",
     title,
     description,
-    images: [{ url: "/og-image.png" }],
+    images: [{ url: "/og-image.webp" }],
   },
   robots: {
     index: true,
@@ -80,7 +80,14 @@ export default function RootLayout({
       className={`${montserrat.variable} ${figtree.variable} ${jetbrainsMono.variable} ${archivoBlack.variable}`}
       suppressHydrationWarning
     >
-      <head />
+      <head>
+        <link
+          rel="preload"
+          as="image"
+          href="/brand/hero-mesh.webp"
+          fetchPriority="high"
+        />
+      </head>
       <body className="flex min-h-screen flex-col antialiased">
         <a
           href="#main"

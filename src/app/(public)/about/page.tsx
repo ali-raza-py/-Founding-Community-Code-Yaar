@@ -10,13 +10,13 @@ const founders = [
     name: "Ali Raza",
     role: "Founder & CEO",
     focus: "Product vision, strategy & leadership",
-    image: "/team/ali-raza.png",
+    image: "/team/ali-raza.webp",
   },
   {
     name: "Abdullah",
     role: "Co-Founder & CTO",
     focus: "Technology, backend architecture & engineering",
-    image: "/team/abdullah.png",
+    image: "/team/abdullah.webp",
   },
 ];
 

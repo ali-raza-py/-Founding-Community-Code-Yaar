@@ -271,6 +271,7 @@ const TextLoop = ({
     let lastT = 0;
     let velocity = 0;
     let center = { x: 0, y: 0 };
+    let dragScale = 1;
     let running = false;
 
     const tick = (_: any, deltaMs: any) => {
@@ -322,6 +323,7 @@ const TextLoop = ({
       velocity = base * hover.scale + fling + boost;
       const rect = (svg as any).getBoundingClientRect();
       center = { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
+      dragScale = VIEW_W / (rect.width || VIEW_W);
       (root as any).style.cursor = 'grabbing';
     };
     const onMove = (event: any) => {
@@ -334,8 +336,7 @@ const TextLoop = ({
         if (turn < -Math.PI) turn += Math.PI * 2;
         delta = turn * radius;
       } else {
-        const scale = VIEW_W / ((svg as any).getBoundingClientRect().width || VIEW_W);
-        delta = ((event.clientX - lastX) * Math.cos(angle) + (event.clientY - lastY) * Math.sin(angle)) * scale;
+        delta = ((event.clientX - lastX) * Math.cos(angle) + (event.clientY - lastY) * Math.sin(angle)) * dragScale;
       }
       travel += delta;
       apply();

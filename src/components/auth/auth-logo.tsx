@@ -17,14 +17,14 @@ export function AuthLogo({ className }: AuthLogoProps) {
   return (
     <div className={cn("flex items-center gap-2", className)}>
       <Image
-        src="/brand/logo-light.png"
+        src="/brand/logo-light.webp"
         alt=""
         width={28}
         height={28}
         className="hidden dark:block"
       />
       <Image
-        src="/brand/logo-mark.png"
+        src="/brand/logo-mark.webp"
         alt=""
         width={28}
         height={28}

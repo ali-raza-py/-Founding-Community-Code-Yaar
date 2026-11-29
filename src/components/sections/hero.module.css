@@ -48,7 +48,16 @@
   position: relative;
   block-size: clamp(4rem, 13vw, 12.5rem);
   inline-size: calc(clamp(4rem, 13vw, 12.5rem) * 2.55);
+  aspect-ratio: 2.55 / 1;
   flex: none;
+  /* Reserve the canvas box before hydration so the heading does not shift. */
+  contain: layout paint;
+}
+
+.techWord canvas {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
 }
 
 .techWord + .techWord {
