@@ -17,10 +17,31 @@
 }
 
 .heading {
-  max-inline-size: 16ch;
-  font-size: clamp(2.375rem, 1.75rem + 2.25vw, 4rem);
-  line-height: 1.03;
-  letter-spacing: -0.04em;
+  position: relative;
+  max-inline-size: 100%;
+  font-family: var(--font-display-heavy), var(--font-display), sans-serif;
+  font-size: clamp(3.5rem, 8.5vw, 8.5rem);
+  font-weight: 900;
+  line-height: 0.88;
+  letter-spacing: -0.075em;
+  text-transform: uppercase;
+}
+
+.headingOutline {
+  position: absolute;
+  inset: 0;
+  font-family: var(--font-display-heavy), var(--font-display), sans-serif;
+  font-size: clamp(3.5rem, 8.5vw, 8.5rem);
+  font-weight: 900;
+  line-height: 0.88;
+  letter-spacing: -0.075em;
+  text-transform: uppercase;
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(16, 185, 129, 0.12);
+  pointer-events: none;
+  user-select: none;
+  z-index: -1;
+  transform: translate(4px, 4px);
 }
 
 .description {

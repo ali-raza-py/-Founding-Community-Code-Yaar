@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Figtree, JetBrains_Mono, Montserrat } from "next/font/google";
+import { Archivo_Black, Figtree, JetBrains_Mono, Montserrat } from "next/font/google";
 
 import "./globals.css";
 
@@ -7,6 +7,13 @@ const montserrat = Montserrat({
   variable: "--font-montserrat",
   subsets: ["latin"],
   weight: ["400", "500", "600", "700", "800"],
+  display: "swap",
+});
+
+const archivoBlack = Archivo_Black({
+  variable: "--font-archivo-black",
+  subsets: ["latin"],
+  weight: "400",
   display: "swap",
 });
 
@@ -70,7 +77,7 @@ export default function RootLayout({
     <html
       lang="en"
       data-scroll-behavior="smooth"
-      className={`${montserrat.variable} ${figtree.variable} ${jetbrainsMono.variable}`}
+      className={`${montserrat.variable} ${figtree.variable} ${jetbrainsMono.variable} ${archivoBlack.variable}`}
       suppressHydrationWarning
     >
       <head />

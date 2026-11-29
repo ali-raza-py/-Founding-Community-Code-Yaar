@@ -38,12 +38,18 @@ export function FoundingHero() {
           <p className={cn("type-label text-ink", styles.ruledLabel)}>
             <span>Code Yaar &mdash; Global Founding Community 2026&ndash;27</span>
           </p>
-          <h1 id="founding-hero-title" className={cn("font-sans font-bold", styles.heading)}>
-            <span className="block">Build What</span>{" "}
-            <span className="block text-emerald">
-              Comes Next<span className="text-ink">.</span>
-            </span>
-          </h1>
+          <div className="relative">
+            <h1 aria-hidden="true" className={styles.headingOutline}>
+              <span className="block">BUILD WHAT</span>
+              <span className="block">COMES NEXT.</span>
+            </h1>
+            <h1 id="founding-hero-title" className={cn("font-sans", styles.heading)}>
+              <span className="block">BUILD WHAT</span>
+              <span className="block text-emerald">
+                COMES NEXT<span className="text-ink">.</span>
+              </span>
+            </h1>
+          </div>
           <p className={cn("font-medium text-ink-muted", styles.description)}>
             A global community for people who want to learn, build, contribute
             and shape the future of technology.

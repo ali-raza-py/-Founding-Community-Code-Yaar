@@ -11,6 +11,7 @@
   /* Fonts (variables installed on <html> by next/font in layout.tsx) */
   --font-sans: var(--font-figtree);
   --font-display: var(--font-montserrat);
+  --font-display-heavy: var(--font-archivo-black);
   --font-mono: var(--font-jetbrains-mono);
 
   /* Brand scale — emerald identity (Code Yaar palette) */
