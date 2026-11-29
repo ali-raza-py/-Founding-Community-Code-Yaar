@@ -1,4 +1,3 @@
-import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 
 import { SectionInner } from "@/components/ui/section";
@@ -61,14 +60,6 @@ export function SiteFooter() {
         </div>
         <div className={styles.utility}>
           <p>&copy; 2026 Code Yaar. All rights reserved.</p>
-          <a
-            className={styles.link}
-            href="https://github.com/ali-raza-py/Code-Yaar"
-            target="_blank"
-            rel="noreferrer"
-          >
-            GitHub <ArrowUpRight aria-hidden="true" size={15} />
-          </a>
         </div>
       </SectionInner>
     </footer>
