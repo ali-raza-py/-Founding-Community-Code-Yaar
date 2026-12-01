@@ -32,10 +32,10 @@ export function BrandVisual({ className }: BrandVisualProps) {
   };
 
   return (
-    <div className={cn("relative w-full aspect-[10/7] max-h-[40rem] overflow-hidden", className)}>
+    <div className={cn("relative w-full h-full min-h-[40rem] overflow-hidden", className)}>
       {/* Subtle technical dot grid */}
       <div
-        className="absolute inset-0 opacity-40 pointer-events-none"
+        className="absolute inset-0 opacity-30 pointer-events-none"
         style={{
           backgroundImage:
             "radial-gradient(circle, var(--color-ink-subtle) 0.6px, transparent 0.6px)",
@@ -44,18 +44,21 @@ export function BrandVisual({ className }: BrandVisualProps) {
         aria-hidden="true"
       />
 
-      {/* Ambient glows */}
+      {/* Ambient glows — larger, softer, bleed into background */}
       <motion.div
-        className="auth-glow absolute top-0 left-0 w-[34rem] h-[34rem] -translate-x-1/3 -translate-y-1/3 opacity-60"
+        className="auth-glow absolute top-[-12%] left-[-12%] w-[44rem] h-[44rem] -translate-x-1/3 -translate-y-1/3 opacity-35 blur-3xl"
         animate={prefersReduced ? undefined : float}
         transition={{ duration: 10, repeat: Infinity, ease: "linear" }}
         aria-hidden="true"
       />
       <motion.div
-        className="auth-glow absolute bottom-0 right-0 w-[26rem] h-[26rem] translate-x-1/4 translate-y-1/5 opacity-50"
+        className="auth-glow absolute bottom-[-12%] right-[-12%] w-[36rem] h-[36rem] translate-x-1/4 translate-y-1/5 opacity-25 blur-3xl"
         animate={prefersReduced ? undefined : { ...float, transition: { duration: 12, repeat: Infinity, ease: "linear", delay: 3 } }}
         aria-hidden="true"
       />
+
+      {/* Right-edge gradient fade — blends mint into page background */}
+      <div className="absolute inset-0 bg-gradient-to-r from-emerald-50/35 to-transparent pointer-events-none" aria-hidden="true" />
 
       {/* Node-and-connection network */}
       <svg
@@ -64,7 +67,7 @@ export function BrandVisual({ className }: BrandVisualProps) {
         fill="none"
         aria-hidden="true"
       >
-        <g stroke="var(--color-line)" strokeWidth="1.5" opacity="0.45">
+        <g stroke="var(--color-line)" strokeWidth="1.5" opacity="0.35">
           <line x1="180" y1="300" x2="560" y2="220" />
           <line x1="560" y1="220" x2="820" y2="520" />
           <line x1="820" y1="520" x2="380" y2="720" />
@@ -72,7 +75,7 @@ export function BrandVisual({ className }: BrandVisualProps) {
           <line x1="560" y1="220" x2="720" y2="380" />
           <line x1="380" y1="720" x2="720" y2="380" />
         </g>
-        <g fill="var(--color-emerald)" opacity="0.45">
+        <g fill="var(--color-emerald)" opacity="0.35">
           <circle cx="180" cy="300" r="5" />
           <circle cx="560" cy="220" r="5" />
           <circle cx="820" cy="520" r="5" />

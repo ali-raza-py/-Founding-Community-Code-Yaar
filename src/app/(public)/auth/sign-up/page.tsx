@@ -6,7 +6,6 @@ import { useRouter } from "next/navigation";
 import { Eye, EyeOff, Mail, RefreshCw } from "lucide-react";
 
 import { createSupabaseBrowserClient, isSupabaseConfigured } from "@/lib/supabase";
-import { getAuthCallbackUrl } from "@/lib/auth-url";
 import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/field";
 import { Section, SectionInner } from "@/components/ui/section";
@@ -206,7 +205,7 @@ const RESEND_COOLDOWN_MS = 60_000;
             data: {
               full_name: fullName.trim(),
             },
-            emailRedirectTo: getAuthCallbackUrl(),
+            emailRedirectTo: `${window.location.origin}/auth/callback`,
           },
         });
 

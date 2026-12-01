@@ -21,11 +21,11 @@ interface AuthShellProps {
 export function AuthShell({ brand, form }: AuthShellProps) {
   return (
     <div className="relative isolate min-h-screen flex flex-col lg:flex-row bg-surface">
-      <aside className="relative z-10 w-full lg:w-[42%] flex flex-col justify-center px-6 py-5 lg:p-16 text-ink">
+      <aside className="relative z-10 w-full lg:w-[40%] flex flex-col justify-center px-6 py-5 lg:p-20 text-ink bg-emerald-50/40">
         {brand}
       </aside>
 
-      <main className="flex-1 z-20 flex items-center justify-center px-6 pb-10 lg:p-20">
+      <main className="flex-1 z-20 flex items-center justify-center px-6 pb-10 lg:p-24">
         <div className="mx-auto max-w-[28rem] w-full">{form}</div>
       </main>
     </div>
