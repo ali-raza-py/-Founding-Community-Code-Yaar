@@ -1,6 +1,10 @@
 "use client";
 
 import * as React from "react";
+import { usePathname } from "next/navigation";
+
+import { AuthHeader } from "./auth-header";
+import { cn } from "@/lib/utils";
 
 interface AuthLayoutProps {
   brand: React.ReactNode;
@@ -10,32 +14,56 @@ interface AuthLayoutProps {
 /**
  * Shared authentication layout.
  *
- * Desktop: split screen — brand illustration on left (~40%), form panel on
- * right (~60%). Both vertically centered within the viewport.
- * Mobile: single column — form first at top, compact brand illustration below.
+ * Full viewport, no public website navbar and no footer compressing the
+ * authentication content.
  *
- * The form lives in a white surface card with soft shadow and border.
- * The brand side uses a soft mint background that blends naturally into the
- * surrounding section without harsh edges.
+ * Desktop: balanced two-column composition — brand visual on the left
+ * (~45–50%), authentication form on the right (~50–55%), both vertically
+ * centered within the viewport below a simplified auth header.
+ * Mobile: single column — form first at the top, brand illustration below it,
+ * simplified header at the top.
+ *
+ * A single layout is used at every width: the form exists once in the DOM, so
+ * there are no duplicate input ids and no autofill/screen-reader confusion.
  */
 export function AuthLayout({ brand, form }: AuthLayoutProps) {
+  const pathname = usePathname();
+
+  const isSignUp = pathname.includes("/sign-up");
+
   return (
-    <div className="relative flex flex-col lg:flex-row lg:min-h-screen bg-canvas">
-      {/* Form column — first in DOM so it appears first on mobile */}
-      <main className="z-20 flex flex-col items-center justify-center px-6 py-8 lg:flex-1 lg:py-0 lg:order-2">
-        <div className="mx-auto max-w-[28rem] w-full">
-          <div className="bg-surface border border-line rounded-xl shadow-[0_24px_48px_-16px_rgba(25,35,29,0.08)] p-8 sm:p-12">
+    <div className="flex min-h-screen flex-col bg-canvas">
+      <AuthHeader
+        opposite={{
+          href: isSignUp ? "/auth/sign-in" : "/auth/sign-up",
+          label: isSignUp ? "Sign in" : "Create an account",
+        }}
+      />
+
+      <div className="flex-1 relative isolate">
+        {/* Form column — first in DOM so it appears first on mobile */}
+        <main
+          className={cn(
+            "z-20 flex flex-col items-center justify-center px-6 py-6 lg:py-0 lg:order-2 lg:w-[55%]",
+          )}
+        >
+          <div className="mx-auto max-w-[460px] w-full">
             {form}
           </div>
-        </div>
-      </main>
+        </main>
 
-      {/* Brand visual column */}
-      <aside className="relative z-10 w-full lg:w-[40%] flex flex-col justify-center items-center px-6 py-8 lg:p-20 text-ink bg-emerald-50/20 border-t lg:border-t-0 lg:border-r border-line/60 lg:order-1">
-        <div className="flex flex-col items-start lg:items-center gap-8 lg:gap-10 max-w-[26rem] mx-auto">
-          {brand}
-        </div>
-      </aside>
+        {/* Brand visual column */}
+        <aside
+          className={cn(
+            "relative z-10 w-full flex flex-col lg:flex-1 lg:order-1 lg:w-[45%]",
+            "px-6 py-6 lg:px-10 lg:py-16 text-ink",
+          )}
+        >
+          <div className="flex flex-col items-start lg:items-center gap-6 lg:gap-10 max-w-[34rem] mx-auto">
+            {brand}
+          </div>
+        </aside>
+      </div>
     </div>
   );
 }

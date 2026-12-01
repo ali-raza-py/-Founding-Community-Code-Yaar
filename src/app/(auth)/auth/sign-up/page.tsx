@@ -242,9 +242,11 @@ export default function SignUpPage() {
     return (
       <AuthLayout
         brand={
-          <div className="flex flex-col items-start lg:items-center gap-8 text-center lg:text-center">
+          <div className="flex flex-col items-center gap-6 lg:gap-10 text-center">
             <AuthLogo />
-            <h2 className="type-display text-ink">Authentication Not Configured</h2>
+            <h2 className="type-display text-ink text-[clamp(1.75rem,4.5vw,3rem)]">
+              Authentication Not Configured
+            </h2>
             <p className="type-body-muted max-w-[24rem]">
               Supabase Auth is not configured on this site. Please contact the Code Yaar team.
             </p>
@@ -265,7 +267,7 @@ export default function SignUpPage() {
     return (
       <AuthLayout
         brand={
-          <div className="flex flex-col items-start lg:items-center gap-8 text-center lg:text-center">
+          <div className="flex flex-col items-center gap-6 lg:gap-10 text-center">
             <AuthLogo />
             <h1 className="type-display text-ink">Check your inbox</h1>
             <p className="type-body-muted max-w-[22rem]">
@@ -324,13 +326,18 @@ export default function SignUpPage() {
   return (
     <AuthLayout
       brand={
-        <div className="flex flex-col items-start lg:items-center gap-8 lg:gap-10 text-center lg:text-center">
+        <div className="flex flex-col items-center gap-6 lg:gap-10 text-center">
           <AuthLogo />
-          <h2 className="type-display text-ink">Join the Community</h2>
+          <h2 className="type-display text-ink text-[clamp(1.75rem,4.5vw,3rem)]">
+            Join the Community
+          </h2>
           <p className="type-body-muted max-w-[24rem]">
             Create your account and become part of the Code Yaar community.
           </p>
-          <BrandVisual className="mt-8 lg:mt-auto" />
+          <BrandVisual className="mt-4 lg:mt-0 w-full max-w-[26rem]" />
+          <p className="type-small text-ink-subtle mt-6 lg:mt-0">
+            Think. Build. Evolve.
+          </p>
         </div>
       }
       form={
@@ -355,6 +362,7 @@ export default function SignUpPage() {
               required
               autoComplete="name"
               disabled={isLoading}
+              className="h-13"
             />
           </Field>
 
@@ -372,6 +380,7 @@ export default function SignUpPage() {
               autoComplete="email"
               autoCapitalize="none"
               disabled={isLoading}
+              className="h-13"
             />
           </Field>
 
@@ -389,7 +398,7 @@ export default function SignUpPage() {
                 required
                 autoComplete="new-password"
                 disabled={isLoading}
-                className="pr-12"
+                className="h-13 pr-12"
               />
               <button
                 type="button"
@@ -437,7 +446,7 @@ export default function SignUpPage() {
                 required
                 autoComplete="new-password"
                 disabled={isLoading}
-                className="pr-12"
+                className="h-13 pr-12"
               />
               <button
                 type="button"
@@ -481,7 +490,7 @@ export default function SignUpPage() {
           <Button
             type="submit"
             disabled={isLoading || !terms}
-            className="w-full"
+            className="w-full h-13"
           >
             {isLoading ? (
               <>

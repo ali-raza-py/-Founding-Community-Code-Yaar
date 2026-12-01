@@ -32,7 +32,12 @@ export function BrandVisual({ className }: BrandVisualProps) {
   };
 
   return (
-    <div className={cn("relative w-full h-full min-h-[40rem] overflow-hidden", className)}>
+    <div
+      className={cn(
+        "relative w-full overflow-hidden aspect-[10/7] max-w-[34rem] max-h-[24rem]",
+        className,
+      )}
+    >
       {/* Subtle technical dot grid */}
       <div
         className="absolute inset-0 opacity-30 pointer-events-none"

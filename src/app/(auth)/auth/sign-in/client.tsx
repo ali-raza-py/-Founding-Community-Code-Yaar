@@ -162,14 +162,16 @@ export default function SignInPageClient() {
   return (
     <AuthLayout
       brand={
-        <div className="flex flex-col items-start lg:items-center gap-8 lg:gap-10 text-center lg:text-center">
+        <div className="flex flex-col items-center gap-6 lg:gap-10 text-center">
           <AuthLogo />
-          <h2 className="type-display text-ink">Your journey starts here.</h2>
+          <h2 className="type-display text-ink text-[clamp(1.75rem,4.5vw,3rem)]">
+            Your journey starts here.
+          </h2>
           <p className="type-body-muted max-w-[24rem]">
             Sign in to access your Founding Community workspace.
           </p>
-          <BrandVisual className="mt-8 lg:mt-auto" />
-          <p className="type-small text-ink-subtle mt-8 lg:mt-auto">
+          <BrandVisual className="mt-4 lg:mt-0 w-full max-w-[26rem]" />
+          <p className="type-small text-ink-subtle mt-6 lg:mt-0">
             Think. Build. Evolve.
           </p>
         </div>
@@ -221,7 +223,7 @@ export default function SignInPageClient() {
               autoComplete="email"
               autoCapitalize="none"
               disabled={isLoading}
-              className="pr-10"
+              className="h-13 pr-10"
             />
           </Field>
 
@@ -239,7 +241,7 @@ export default function SignInPageClient() {
                 required
                 autoComplete="current-password"
                 disabled={isLoading}
-                className="pr-12"
+                className="h-13 pr-12"
               />
               <button
                 type="button"
@@ -275,7 +277,7 @@ export default function SignInPageClient() {
 
           {error && <AuthAlert>{error}</AuthAlert>}
 
-          <Button type="submit" disabled={isLoading} className="w-full">
+          <Button type="submit" disabled={isLoading} className="w-full h-13">
             {isLoading ? (
               <>
                 <Spinner className="mr-2 size-3" /> Signing in…
