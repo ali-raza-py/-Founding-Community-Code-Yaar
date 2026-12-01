@@ -26,7 +26,7 @@ const BRAND_TAGLINE = 'Think. Build. Evolve.'
 // Emerald/teal brand accent (matches the backend branded shell).
 const BRAND_COLOR = '#10b981'
 // Official, publicly accessible origins. No invented social profiles.
-const BASE_URL = 'https://contact.codeyaar.tech'
+const BASE_URL = 'https://community.codeyaar.tech'
 const LOGO_URL = `${BASE_URL}/code-yaar-logo.png`
 const UNSUBSCRIBE_PATH = '/admin/email/unsubscribe'
 const PRIVACY_URL = `${BASE_URL}/privacy`

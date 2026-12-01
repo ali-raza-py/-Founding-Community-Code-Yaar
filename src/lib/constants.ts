@@ -14,7 +14,7 @@ export const CAMPAIGN = {
 } as const;
 
 export const SITE_URL = (
-  process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"
+  process.env.NEXT_PUBLIC_SITE_URL ?? "https://community.codeyaar.tech"
 ).replace(/\/$/, "");
 
 export const FORM_VERSION = "1.0.0";
