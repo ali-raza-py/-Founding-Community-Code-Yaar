@@ -206,9 +206,6 @@ const RESEND_COOLDOWN_MS = 60_000;
             data: {
               full_name: fullName.trim(),
             },
-            // Confirmation (and all email-based OTP) links route through the
-            // application callback on the configured production site URL —
-            // never localhost in production.
             emailRedirectTo: getAuthCallbackUrl(),
           },
         });
@@ -216,6 +213,8 @@ const RESEND_COOLDOWN_MS = 60_000;
         setIsLoading(false);
 
         if (signUpError) {
+          // Show the actual Supabase error so users know what went wrong
+          // (e.g., email already registered, weak password, etc.)
           setError(signUpError.message);
           return;
         }
@@ -229,9 +228,14 @@ const RESEND_COOLDOWN_MS = 60_000;
           }
           setEmailConfirmationSent(true);
         }
-      } catch {
+      } catch (err) {
         setIsLoading(false);
-        setError("Unable to create account. Please try again.");
+        // Surface the underlying error instead of a generic message
+        setError(
+          err instanceof Error
+            ? err.message
+            : "Unable to create account. Please try again.",
+        );
       }
     },
     [email, password, confirmPassword, fullName, terms, validate, router, supabase],
