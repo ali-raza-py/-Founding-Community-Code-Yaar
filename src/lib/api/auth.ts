@@ -10,6 +10,7 @@ import {
 export interface AuthUser {
   id: string;
   email: string | null;
+  full_name: string | null;
   role: "super_admin" | "admin" | "participant";
   isAmbassador?: boolean;
 }
@@ -114,6 +115,7 @@ export function useAuth(): AuthStateWithSignOut {
         user: {
           id: session.user?.id ?? "",
           email: session.user?.email ?? null,
+          full_name: null,
           role: "participant",
         },
         accessToken: session.access_token,

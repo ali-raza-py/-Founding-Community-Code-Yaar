@@ -148,21 +148,27 @@ export function AdminSidebar({
   );
 
   const sidebarUser = useMemo(() => {
+    const fullName = user?.full_name ?? "";
     const email = user?.email ?? "";
+    const displayName = fullName || email.split("@")[0].replace(/[._-]/g, " ") || "Administrator";
     return {
-      name: email
-        ? email.split("@")[0].replace(/[._-]/g, " ")
-        : "Administrator",
+      name: displayName,
       email: user?.email ?? null,
       role: user?.role ?? null,
-      initials: email
-        ? email
-            .split("@")[0]
-            .split(".")
+      initials: fullName
+        ? fullName
+            .split(/\s+/)
             .map((part) => part.charAt(0).toUpperCase())
             .join("")
             .slice(0, 2)
-        : "AD",
+        : email
+          ? email
+              .split("@")[0]
+              .split(/[._-]/)
+              .map((part) => part.charAt(0).toUpperCase())
+              .join("")
+              .slice(0, 2)
+          : "AD",
     };
   }, [user]);
 

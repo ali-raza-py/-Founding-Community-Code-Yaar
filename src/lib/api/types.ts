@@ -63,6 +63,7 @@ export interface AuthSessionResponse {
   user: {
     id: string;
     email: string | null;
+    full_name: string | null;
     role: "super_admin" | "admin" | "participant";
     isAmbassador?: boolean;
     is_ambassador?: boolean;
