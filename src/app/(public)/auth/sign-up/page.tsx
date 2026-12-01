@@ -8,9 +8,7 @@ import { Eye, EyeOff, Mail, RefreshCw } from "lucide-react";
 import { createSupabaseBrowserClient, isSupabaseConfigured } from "@/lib/supabase";
 import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/field";
-import { Section, SectionInner } from "@/components/ui/section";
-import { SectionHeading } from "@/components/ui/section-heading";
-import { AuthShell } from "@/components/auth/auth-shell";
+import { AuthLayout } from "@/components/auth/auth-layout";
 import { AuthLogo } from "@/components/auth/auth-logo";
 import { BrandVisual } from "@/components/auth/brand-visual";
 import { Spinner } from "@/components/auth/spinner";
@@ -47,17 +45,17 @@ export default function SignUpPage() {
   const [terms, setTerms] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-const [error, setError] = useState<string | null>(null);
-const [isLoading, setIsLoading] = useState(false);
-const [emailConfirmationSent, setEmailConfirmationSent] = useState(false);
-const [resendStatus, setResendStatus] = useState<
-  "idle" | "sending" | "sent" | "error"
->("idle");
-const [resendMessage, setResendMessage] = useState<string | null>(null);
-const [resendCooldownUntil, setResendCooldownUntil] = useState(0);
-const [tick, setTick] = useState(0);
+  const [error, setError] = useState<string | null>(null);
+  const [isLoading, setIsLoading] = useState(false);
+  const [emailConfirmationSent, setEmailConfirmationSent] = useState(false);
+  const [resendStatus, setResendStatus] = useState<
+    "idle" | "sending" | "sent" | "error"
+  >("idle");
+  const [resendMessage, setResendMessage] = useState<string | null>(null);
+  const [resendCooldownUntil, setResendCooldownUntil] = useState(0);
+  const [tick, setTick] = useState(0);
 
-const RESEND_COOLDOWN_MS = 60_000;
+  const RESEND_COOLDOWN_MS = 60_000;
 
   const [fieldErrors, setFieldErrors] = useState<Record<FormField, string>>({
     fullName: undefined as unknown as string,
@@ -242,23 +240,32 @@ const RESEND_COOLDOWN_MS = 60_000;
 
   if (!isSupabaseConfigured()) {
     return (
-      <Section padded>
-        <SectionInner className="text-center">
-          <SectionHeading
-            eyebrow="Sign Up"
-            title="Authentication Not Configured"
-            description="Supabase Auth is not configured on this site. Please contact the Code Yaar team."
-          />
-        </SectionInner>
-      </Section>
+      <AuthLayout
+        brand={
+          <div className="flex flex-col items-start lg:items-center gap-8 text-center lg:text-center">
+            <AuthLogo />
+            <h2 className="type-display text-ink">Authentication Not Configured</h2>
+            <p className="type-body-muted max-w-[24rem]">
+              Supabase Auth is not configured on this site. Please contact the Code Yaar team.
+            </p>
+          </div>
+        }
+        form={
+          <div className="text-center py-8">
+            <p className="type-body text-ink-muted">
+              Contact the Code Yaar team to resolve this issue.
+            </p>
+          </div>
+        }
+      />
     );
   }
 
   if (emailConfirmationSent) {
     return (
-      <AuthShell
+      <AuthLayout
         brand={
-          <div className="flex flex-col items-start lg:items-center gap-6 text-center lg:text-center">
+          <div className="flex flex-col items-start lg:items-center gap-8 text-center lg:text-center">
             <AuthLogo />
             <h1 className="type-display text-ink">Check your inbox</h1>
             <p className="type-body-muted max-w-[22rem]">
@@ -315,24 +322,23 @@ const RESEND_COOLDOWN_MS = 60_000;
   }
 
   return (
-    <AuthShell
+    <AuthLayout
       brand={
-        <div className="flex flex-col items-start lg:items-center gap-6 text-center lg:text-center">
+        <div className="flex flex-col items-start lg:items-center gap-8 lg:gap-10 text-center lg:text-center">
           <AuthLogo />
-          <h2 className="type-display text-ink">Build something meaningful.</h2>
+          <h2 className="type-display text-ink">Join the Community</h2>
           <p className="type-body-muted max-w-[24rem]">
-            Join a community of ambitious builders, learners and future
-            innovators.
+            Create your account and become part of the Code Yaar community.
           </p>
           <BrandVisual className="mt-8 lg:mt-auto" />
         </div>
       }
       form={
-        <form onSubmit={handleSubmit} className="space-y-5">
+        <form onSubmit={handleSubmit} className="space-y-6">
           <div>
-            <h1 className="type-display text-ink">Create an account</h1>
+            <h1 className="type-display text-ink">Join the Community</h1>
             <p className="type-body-muted mt-2">
-              Join the Code Yaar Founding Community.
+              Create your account and become part of the Code Yaar community.
             </p>
           </div>
 
@@ -435,9 +441,7 @@ const RESEND_COOLDOWN_MS = 60_000;
               />
               <button
                 type="button"
-                onClick={() =>
-                  setShowConfirmPassword((current) => !current)
-                }
+                onClick={() => setShowConfirmPassword((current) => !current)}
                 disabled={isLoading}
                 aria-label={showConfirmPassword ? "Hide password" : "Show password"}
                 className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-ink-muted disabled:opacity-50 hover:text-emerald focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald rounded-md transition-colors"

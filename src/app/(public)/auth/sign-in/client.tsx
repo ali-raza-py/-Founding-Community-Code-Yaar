@@ -11,9 +11,7 @@ import { validateRedirectDestination } from "@/lib/auth-url";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/field";
-import { Section, SectionInner } from "@/components/ui/section";
-import { SectionHeading } from "@/components/ui/section-heading";
-import { AuthShell } from "@/components/auth/auth-shell";
+import { AuthLayout } from "@/components/auth/auth-layout";
 import { AuthLogo } from "@/components/auth/auth-logo";
 import { BrandVisual } from "@/components/auth/brand-visual";
 import { Spinner } from "@/components/auth/spinner";
@@ -158,13 +156,13 @@ export default function SignInPageClient() {
       // as an error after the Supabase session has already been established.
       void router.push(destination);
     },
-    [email, password, rememberMe, router],
+    [email, password, rememberMe, router, redirectTo],
   );
 
   return (
-    <AuthShell
+    <AuthLayout
       brand={
-        <div className="flex flex-col items-start lg:items-center gap-6 text-center lg:text-center">
+        <div className="flex flex-col items-start lg:items-center gap-8 lg:gap-10 text-center lg:text-center">
           <AuthLogo />
           <h2 className="type-display text-ink">Your journey starts here.</h2>
           <p className="type-body-muted max-w-[24rem]">
@@ -177,7 +175,7 @@ export default function SignInPageClient() {
         </div>
       }
       form={
-        <form onSubmit={handleSubmit} className="space-y-5">
+        <form onSubmit={handleSubmit} className="space-y-6">
           <div>
             <h1 className="type-display text-ink">Welcome back</h1>
             <p className="type-body-muted mt-2">
@@ -208,7 +206,7 @@ export default function SignInPageClient() {
             label="Email address"
             required
             error={fieldErrors.email}
-            hint="We&rsquo;ll never share your address."
+            hint="We'll never share your address."
           >
             <Input
               id="sign-in-email"
@@ -290,12 +288,12 @@ export default function SignInPageClient() {
           </Button>
 
           <p className="mt-8 text-center type-body text-ink-muted">
-            New to Code Yaar?{" "}
+            Don&rsquo;t have an account?{" "}
             <Link
               href="/auth/sign-up"
               className="text-emerald hover:underline font-medium"
             >
-              Create an account
+              Create one
             </Link>
             .
           </p>
