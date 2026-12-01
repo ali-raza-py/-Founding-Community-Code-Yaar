@@ -32,7 +32,7 @@ export function BrandVisual({ className }: BrandVisualProps) {
   };
 
   return (
-    <div className={cn("relative w-full aspect-[10/7] max-h-[40rem] isolate overflow-hidden", className)}>
+    <div className={cn("relative w-full aspect-[10/7] max-h-[40rem] overflow-hidden", className)}>
       {/* Subtle technical dot grid */}
       <div
         className="absolute inset-0 opacity-40 pointer-events-none"
@@ -72,7 +72,7 @@ export function BrandVisual({ className }: BrandVisualProps) {
           <line x1="560" y1="220" x2="720" y2="380" />
           <line x1="380" y1="720" x2="720" y2="380" />
         </g>
-        <g fill="var(--color-emerald)" opacity="0.9">
+        <g fill="var(--color-emerald)" opacity="0.45">
           <circle cx="180" cy="300" r="5" />
           <circle cx="560" cy="220" r="5" />
           <circle cx="820" cy="520" r="5" />
