@@ -39,15 +39,15 @@ export function AuthLayout({ brand, form }: AuthLayoutProps) {
 
       <div
         className={cn(
-          "relative isolate w-full flex-1 min-h-0 grid grid-cols-1 items-center",
+          "relative isolate w-full flex-1 min-h-0 grid grid-cols-1 items-center h-full",
           "lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]",
         )}
       >
         {/* Form column — right column on desktop, first on mobile */}
         <main
           className={cn(
-            "z-20 flex flex-col items-center justify-center px-6 py-6 lg:py-0",
-            "lg:col-start-2 lg:min-w-0",
+            "z-20 flex flex-col items-center justify-center px-6 lg:px-10 lg:py-0 h-full min-w-0",
+            "lg:col-start-2",
           )}
         >
           <div className="mx-auto max-w-[460px] w-full">
@@ -58,9 +58,9 @@ export function AuthLayout({ brand, form }: AuthLayoutProps) {
         {/* Brand visual column — left column on desktop */}
         <aside
           className={cn(
-            "z-10 flex flex-col items-start lg:items-center gap-6 lg:gap-10",
-            "px-6 py-6 lg:px-10 lg:py-16 text-ink",
-            "lg:col-start-1 lg:min-w-0 max-w-[34rem] mx-auto",
+            "z-10 flex flex-col items-start lg:items-center justify-center gap-6 lg:gap-10 h-full min-w-0",
+            "px-6 lg:px-10 lg:py-0 text-ink",
+            "lg:col-start-1 max-w-[34rem] mx-auto",
           )}
         >
           {brand}
