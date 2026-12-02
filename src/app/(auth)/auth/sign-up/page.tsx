@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { motion, useReducedMotion } from "framer-motion";
 import { AlertCircle, Eye, EyeOff, Mail, RefreshCw } from "lucide-react";
 
 import { createSupabaseBrowserClient, isSupabaseConfigured } from "@/lib/supabase";
@@ -34,11 +33,6 @@ function passwordStrength(value: string) {
 
 type FormField = "fullName" | "email" | "password" | "confirmPassword" | "terms";
 
-const fieldVariants = {
-  hidden: { opacity: 0, y: 16 },
-  visible: { opacity: 1, y: 0 },
-};
-
 const PASSWORD_REQUIREMENTS = [
   { id: "length", label: "At least 8 characters", test: (value: string) => value.length >= 8 },
   { id: "lowercase", label: "One lowercase letter", test: (value: string) => /[a-z]/.test(value) },
@@ -49,7 +43,6 @@ const PASSWORD_REQUIREMENTS = [
 
 export default function SignUpPage() {
   const router = useRouter();
-  const prefersReduced = useReducedMotion();
 
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
@@ -279,55 +272,29 @@ export default function SignUpPage() {
           className="flex-1 flex flex-col items-center justify-center px-6 py-6 min-h-[calc(100vh-4.5rem)]"
         >
           <div className="mx-auto max-w-[22rem] text-center">
-            <motion.div
-              initial={{ scale: 0.8, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              transition={{ duration: 0.5, type: "spring", stiffness: 300, damping: 30 }}
+            <div
               className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-emerald-soft text-emerald"
               aria-hidden="true"
             >
               <Mail className="h-7 w-7" />
-            </motion.div>
-            <motion.h1
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.1 }}
-              className="mt-6 type-display text-ink"
-            >
+            </div>
+            <h1 className="mt-6 type-display text-ink">
               Check your inbox
-            </motion.h1>
-            <motion.p
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.2 }}
-              className="type-body-muted max-w-[22rem] text-center"
-            >
+            </h1>
+            <p className="type-body-muted max-w-[22rem] text-center">
               We&rsquo;ve sent a verification link to your email address. Verify your email to activate your Code Yaar account.
-            </motion.p>
-            <motion.p
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.3 }}
-              className="mt-2 type-caption text-ink-subtle text-center"
-            >
+            </p>
+            <p className="mt-2 type-caption text-ink-subtle text-center">
               {email}
-            </motion.p>
+            </p>
             {resendStatus === "sent" && secondsRemaining > 0 ? (
-              <motion.div
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                className="mt-6 rounded-lg border border-emerald/30 bg-emerald-soft p-4 text-emerald-900"
-              >
+              <div className="mt-6 rounded-lg border border-emerald/30 bg-emerald-soft p-4 text-emerald-900">
                 <p className="text-sm font-medium">{resendMessage}</p>
-              </motion.div>
+              </div>
             ) : resendStatus === "error" ? (
-              <motion.div
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                className="mt-6 rounded-lg border border-danger/30 bg-danger-soft p-4 text-danger"
-              >
+              <div className="mt-6 rounded-lg border border-danger/30 bg-danger-soft p-4 text-danger">
                 <p className="text-sm font-medium">{resendMessage}</p>
-              </motion.div>
+              </div>
             ) : null}
 
             <Button
@@ -351,12 +318,7 @@ export default function SignUpPage() {
               )}
             </Button>
 
-            <motion.p
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.4, delay: 0.2 }}
-              className="mt-8 text-center type-body text-ink-muted"
-            >
+            <p className="mt-8 text-center type-body text-ink-muted">
               Already verified?{" "}
               <Link
                 href="/auth/sign-in"
@@ -365,7 +327,7 @@ export default function SignUpPage() {
                 Go to sign in
               </Link>
               .
-            </motion.p>
+            </p>
           </div>
         </main>
       </div>
@@ -385,307 +347,254 @@ export default function SignUpPage() {
         className="flex-1 flex flex-col items-center justify-center px-6 py-6 min-h-[calc(100vh-4.5rem)]"
       >
         <div className="mx-auto max-w-[460px] w-full">
-          <motion.form
-            initial={prefersReduced ? { opacity: 1, y: 0 } : { opacity: 0, y: 18 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7 }}
+          <form
             onSubmit={handleSubmit}
             className="space-y-6"
           >
             <div className="text-center">
-              <motion.h1
-                initial={prefersReduced ? { opacity: 1, y: 0 } : { opacity: 0, y: 14 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.6, delay: 0.05 }}
-                className="type-display text-ink"
-              >
+              <h1 className="type-display text-ink">
                 Create your account
-              </motion.h1>
-              <motion.p
-                initial={prefersReduced ? { opacity: 1, y: 0 } : { opacity: 0, y: 14 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.6, delay: 0.12 }}
-                className="type-body-muted mt-2"
-              >
+              </h1>
+              <p className="type-body-muted mt-2">
                 Your next chapter in technology starts here.
-              </motion.p>
+              </p>
             </div>
 
             {error && (
-              <motion.div
-                initial={prefersReduced ? { opacity: 1 } : { opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.4 }}
+              <div
                 role="alert"
                 className="flex items-start gap-3 rounded-lg border border-danger/30 bg-danger-soft p-3.5 text-sm text-danger"
               >
                 <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-danger" aria-hidden="true" />
                 <span>{error}</span>
-              </motion.div>
+              </div>
             )}
 
-            <StaggerContainer once={false} reduced={prefersReduced}>
-              <StaggerItem>
-                <Field label="Full name" required error={fieldErrors.fullName}>
-                  <Input
-                    id="sign-up-full-name"
-                    type="text"
-                    placeholder="Jane Smith"
-                    value={fullName}
-                    onChange={(event) => {
-                      setFullName(event.currentTarget.value);
-                      clearFieldError("fullName");
-                    }}
-                    required
-                    autoComplete="name"
-                    disabled={isLoading}
-                    className="h-13"
-                  />
-                  {fieldErrors.fullName && (
-                    <p className="text-[0.8125rem] text-danger font-medium" role="alert">
-                      {fieldErrors.fullName}
-                    </p>
-                  )}
-                </Field>
-              </StaggerItem>
-
-              <StaggerItem>
-                <Field label="Email address" required error={fieldErrors.email}>
-                  <Input
-                    id="sign-up-email"
-                    type="email"
-                    placeholder="you@example.com"
-                    value={email}
-                    onChange={(event) => {
-                      setEmail(event.currentTarget.value);
-                      clearFieldError("email");
-                    }}
-                    required
-                    autoComplete="email"
-                    autoCapitalize="none"
-                    disabled={isLoading}
-                    className="h-13"
-                  />
-                  {fieldErrors.email && (
-                    <p className="text-[0.8125rem] text-danger font-medium" role="alert">
-                      {fieldErrors.email}
-                    </p>
-                  )}
-                </Field>
-              </StaggerItem>
-
-              <StaggerItem>
-                <Field label="Password" required error={fieldErrors.password}>
-                  <div className="relative">
-                    <Input
-                      id="sign-up-password"
-                      type={showPassword ? "text" : "password"}
-                      placeholder="••••••••"
-                      value={password}
-                      onChange={(event) => {
-                        setPassword(event.currentTarget.value);
-                        clearFieldError("password");
-                      }}
-                      onFocus={() => setPasswordFocused(true)}
-                      onBlur={() => setPasswordFocused(false)}
-                      required
-                      autoComplete="new-password"
-                      disabled={isLoading}
-                      className="h-13 pr-12"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setShowPassword((current) => !current)}
-                      disabled={isLoading}
-                      aria-label={showPassword ? "Hide password" : "Show password"}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-ink-muted disabled:opacity-50 hover:text-emerald focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald rounded-md transition-colors"
-                    >
-                      {showPassword ? <EyeOff className="size-5" /> : <Eye className="size-5" />}
-                    </button>
-                  </div>
-                  {(passwordFocused || password.length > 0) && (
-                    <div className="mt-3 space-y-2">
-                      <div className="mt-1 flex h-3.5 items-center gap-1">
-                        <span
-                          className="flex-1 h-[2px] rounded-full overflow-hidden"
-                          aria-hidden="true"
-                        >
-                          {[0, 1, 2, 3].map((index) => (
-                            <span
-                              key={index}
-                              className={`inline-block h-full w-1/4 ${
-                                index < strength.score
-                                  ? strength.color
-                                  : "border border-line bg-transparent"
-                              }`}
-                            />
-                          ))}
-                        </span>
-                      </div>
-                      <motion.p
-                        initial={{ opacity: 0, y: 6 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.2 }}
-                        className={`mt-1 type-caption font-medium ${strength.color}`}
-                      >
-                        {strength.label}
-                      </motion.p>
-                      <div className="space-y-1">
-                        {PASSWORD_REQUIREMENTS.map(({ id, label, test }) => {
-                          const met = test(password);
-                          return (
-                            <motion.div
-                              key={id}
-                              initial={{ opacity: 0, x: -6 }}
-                              animate={{ opacity: met ? 1 : 0.5, x: 0 }}
-                              transition={{ duration: 0.18 }}
-                              className="flex items-center gap-2"
-                            >
-                              <span
-                                className={cn(
-                                  "shrink-0 size-4 rounded-full flex items-center justify-center font-mono text-[0.65rem] font-bold",
-                                  met
-                                    ? "bg-emerald text-white"
-                                    : "border border-line bg-transparent text-ink-muted",
-                                )}
-                                aria-hidden="true"
-                              >
-                                {met ? "✓" : ""}
-                              </span>
-                              <span
-                                className={cn(
-                                  "text-[0.75rem] leading-none",
-                                  met ? "text-emerald-900 font-medium" : "text-ink-muted",
-                                )}
-                              >
-                                {label}
-                              </span>
-                            </motion.div>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  )}
-                  {fieldErrors.password && (
-                    <p className="text-[0.8125rem] text-danger font-medium" role="alert">
-                      {fieldErrors.password}
-                    </p>
-                  )}
-                </Field>
-              </StaggerItem>
-
-              <StaggerItem>
-                <Field label="Confirm password" required error={fieldErrors.confirmPassword}>
-                  <div className="relative">
-                    <Input
-                      id="sign-up-confirm-password"
-                      type={showConfirmPassword ? "text" : "password"}
-                      placeholder="••••••••"
-                      value={confirmPassword}
-                      onChange={(event) => {
-                        setConfirmPassword(event.currentTarget.value);
-                        clearFieldError("confirmPassword");
-                      }}
-                      onFocus={() => setConfirmFocused(true)}
-                      onBlur={() => setConfirmFocused(false)}
-                      required
-                      autoComplete="new-password"
-                      disabled={isLoading}
-                      className="h-13 pr-12"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setConfirmRevealed((current) => !current)}
-                      disabled={isLoading}
-                      aria-label={showConfirmPassword ? "Hide password" : "Show password"}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-ink-muted disabled:opacity-50 hover:text-emerald focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald rounded-md transition-colors"
-                    >
-                      {showConfirmPassword ? <EyeOff className="size-5" /> : <Eye className="size-5" />}
-                    </button>
-                  </div>
-                  {(confirmFocused || confirmPassword.length > 0) && password.length > 0 && (
-                    <motion.p
-                      initial={{ opacity: 0, y: 6 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ duration: 0.2 }}
-                      className={`mt-1 type-caption font-medium ${
-                        password === confirmPassword ? "text-emerald" : "text-ink-muted"
-                      }`}
-                    >
-                      {password === confirmPassword ? "Passwords match" : "Passwords do not match"}
-                    </motion.p>
-                  )}
-                  {fieldErrors.confirmPassword && (
-                    <p className="text-[0.8125rem] text-danger font-medium" role="alert">
-                      {fieldErrors.confirmPassword}
-                    </p>
-                  )}
-                </Field>
-              </StaggerItem>
-
-              <StaggerItem>
-                <div className="flex items-start gap-2.5">
-                  <input
-                    id="terms"
-                    type="checkbox"
-                    checked={terms}
-                    onChange={(event) => {
-                      setTerms(event.currentTarget.checked);
-                      clearFieldError("terms");
-                    }}
-                    required
-                    disabled={isLoading}
-                    className="rounded border-line text-emerald focus-visible:ring-emerald mt-[3px] shrink-0"
-                  />
-                  <label htmlFor="terms" className="text-sm leading-relaxed cursor-pointer text-ink disabled:opacity-50 select-none">
-                    I agree to the{" "}
-                    <Link
-                      href="/privacy"
-                      className="text-emerald hover:underline font-medium"
-                    >
-                      Terms &amp; Conditions
-                    </Link>
-                    .
-                  </label>
-                </div>
-                {fieldErrors.terms && (
-                  <p className="ml-6 mt-1 text-[0.8125rem] text-danger font-medium" role="alert">
-                    {fieldErrors.terms}
+            <div>
+              <Field label="Full name" required error={fieldErrors.fullName}>
+                <Input
+                  id="sign-up-full-name"
+                  type="text"
+                  placeholder="Jane Smith"
+                  value={fullName}
+                  onChange={(event) => {
+                    setFullName(event.currentTarget.value);
+                    clearFieldError("fullName");
+                  }}
+                  required
+                  autoComplete="name"
+                  disabled={isLoading}
+                  className="h-13"
+                />
+                {fieldErrors.fullName && (
+                  <p className="text-[0.8125rem] text-danger font-medium" role="alert">
+                    {fieldErrors.fullName}
                   </p>
                 )}
-              </StaggerItem>
+              </Field>
+            </div>
 
-              <StaggerItem>
-                <motion.button
-                  type="submit"
-                  disabled={isLoading || !terms}
-                  whileHover={{ scale: 1.02 }}
-                  whileTap={{ scale: 0.97 }}
-                  transition={{ type: "spring", stiffness: 420, damping: 18 }}
-                  className={cn(
-                    buttonVariants({ variant: "primary", size: "lg" }),
-                    "w-full h-13",
-                  )}
+            <div>
+              <Field label="Email address" required error={fieldErrors.email}>
+                <Input
+                  id="sign-up-email"
+                  type="email"
+                  placeholder="you@example.com"
+                  value={email}
+                  onChange={(event) => {
+                    setEmail(event.currentTarget.value);
+                    clearFieldError("email");
+                  }}
+                  required
+                  autoComplete="email"
+                  autoCapitalize="none"
+                  disabled={isLoading}
+                  className="h-13"
+                />
+                {fieldErrors.email && (
+                  <p className="text-[0.8125rem] text-danger font-medium" role="alert">
+                    {fieldErrors.email}
+                  </p>
+                )}
+              </Field>
+            </div>
+
+            <div>
+              <Field label="Password" required error={fieldErrors.password}>
+                <div className="relative">
+                  <Input
+                    id="sign-up-password"
+                    type={showPassword ? "text" : "password"}
+                    placeholder="••••••••"
+                    value={password}
+                    onChange={(event) => {
+                      setPassword(event.currentTarget.value);
+                      clearFieldError("password");
+                    }}
+                    onFocus={() => setPasswordFocused(true)}
+                    onBlur={() => setPasswordFocused(false)}
+                    required
+                    autoComplete="new-password"
+                    disabled={isLoading}
+                    className="h-13 pr-12"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((current) => !current)}
+                    disabled={isLoading}
+                    aria-label={showPassword ? "Hide password" : "Show password"}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-ink-muted disabled:opacity-50 hover:text-emerald focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald rounded-md transition-colors"
+                  >
+                    {showPassword ? <EyeOff className="size-5" /> : <Eye className="size-5" />}
+                  </button>
+                </div>
+                {(passwordFocused || password.length > 0) && (
+                  <div className="mt-3 space-y-2">
+                    <div className="mt-1 flex h-3.5 items-center gap-1">
+                      <span
+                        className="flex-1 h-[2px] rounded-full overflow-hidden"
+                        aria-hidden="true"
+                      >
+                        {[0, 1, 2, 3].map((index) => (
+                          <span
+                            key={index}
+                            className={`inline-block h-full w-1/4 ${
+                              index < strength.score
+                                ? strength.color
+                                : "border border-line bg-transparent"
+                            }`}
+                          />
+                        ))}
+                      </span>
+                    </div>
+                    <p className={`mt-1 type-caption font-medium ${strength.color}`}>
+                      {strength.label}
+                    </p>
+                    <div className="space-y-1">
+                      {PASSWORD_REQUIREMENTS.map(({ id, label, test }) => {
+                        const met = test(password);
+                        return (
+                          <div key={id} className="flex items-center gap-2">
+                            <span
+                              className={cn(
+                                "shrink-0 size-4 rounded-full flex items-center justify-center font-mono text-[0.65rem] font-bold",
+                                met
+                                  ? "bg-emerald text-white"
+                                  : "border border-line bg-transparent text-ink-muted",
+                              )}
+                              aria-hidden="true"
+                            >
+                              {met ? "✓" : ""}
+                            </span>
+                            <span
+                              className={cn(
+                                "text-[0.75rem] leading-none",
+                                met ? "text-emerald-900 font-medium" : "text-ink-muted",
+                              )}
+                            >
+                              {label}
+                            </span>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+                {fieldErrors.password && (
+                  <p className="text-[0.8125rem] text-danger font-medium" role="alert">
+                    {fieldErrors.password}
+                  </p>
+                )}
+              </Field>
+            </div>
+
+            <div>
+              <Field label="Confirm password" required error={fieldErrors.confirmPassword}>
+                <div className="relative">
+                  <Input
+                    id="sign-up-confirm-password"
+                    type={showConfirmPassword ? "text" : "password"}
+                    placeholder="••••••••"
+                    value={confirmPassword}
+                    onChange={(event) => {
+                      setConfirmPassword(event.currentTarget.value);
+                      clearFieldError("confirmPassword");
+                    }}
+                    onFocus={() => setConfirmFocused(true)}
+                    onBlur={() => setConfirmFocused(false)}
+                    required
+                    autoComplete="new-password"
+                    disabled={isLoading}
+                    className="h-13 pr-12"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setConfirmRevealed((current) => !current)}
+                    disabled={isLoading}
+                    aria-label={showConfirmPassword ? "Hide password" : "Show password"}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-ink-muted disabled:opacity-50 hover:text-emerald focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald rounded-md transition-colors"
+                  >
+                    {showConfirmPassword ? <EyeOff className="size-5" /> : <Eye className="size-5" />}
+                  </button>
+                </div>
+                {(confirmFocused || confirmPassword.length > 0) && password.length > 0 && (
+                  <p className={`mt-1 type-caption font-medium ${
+                    password === confirmPassword ? "text-emerald" : "text-ink-muted"
+                  }`}>
+                    {password === confirmPassword ? "Passwords match" : "Passwords do not match"}
+                  </p>
+                )}
+                {fieldErrors.confirmPassword && (
+                  <p className="text-[0.8125rem] text-danger font-medium" role="alert">
+                    {fieldErrors.confirmPassword}
+                  </p>
+                )}
+              </Field>
+            </div>
+
+            <div className="flex items-start gap-2.5">
+              <input
+                id="terms"
+                type="checkbox"
+                checked={terms}
+                onChange={(event) => {
+                  setTerms(event.currentTarget.checked);
+                  clearFieldError("terms");
+                }}
+                required
+                disabled={isLoading}
+                className="rounded border-line text-emerald focus-visible:ring-emerald mt-[3px] shrink-0"
+              />
+              <label htmlFor="terms" className="text-sm leading-relaxed cursor-pointer text-ink disabled:opacity-50 select-none">
+                I agree to the{" "}
+                <Link
+                  href="/privacy"
+                  className="text-emerald hover:underline font-medium"
                 >
-                  {isLoading ? (
-                    <>
-                      <Spinner className="mr-2 size-3" /> Creating account…
-                    </>
-                  ) : (
-                    <>
-                      Create Account
-                    </>
-                  )}
-                </motion.button>
-              </StaggerItem>
-            </StaggerContainer>
+                  Terms &amp; Conditions
+                </Link>
+                .
+              </label>
+            </div>
+            {fieldErrors.terms && (
+              <p className="ml-6 mt-1 text-[0.8125rem] text-danger font-medium" role="alert">
+                {fieldErrors.terms}
+              </p>
+            )}
 
-            <motion.p
-              initial={prefersReduced ? { opacity: 1 } : { opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.4, delay: 0.2 }}
-              className="mt-8 text-center type-body text-ink-muted"
-            >
+            <Button type="submit" disabled={isLoading || !terms} className="w-full h-13">
+              {isLoading ? (
+                <>
+                  <Spinner className="mr-2 size-3" /> Creating account…
+                </>
+              ) : (
+                <>
+                  Create Account
+                </>
+              )}
+            </Button>
+
+            <p className="mt-8 text-center type-body text-ink-muted">
               Already have an account?{" "}
               <Link
                 href="/auth/sign-in"
@@ -694,50 +603,10 @@ export default function SignUpPage() {
                 Sign in
               </Link>
               .
-            </motion.p>
-          </motion.form>
+            </p>
+          </form>
         </div>
       </main>
     </div>
-  );
-}
-
-/* ------------------------------------------------------------------ */
-/* Stagger container for staggered form-field entrance.               */
-/* ------------------------------------------------------------------ */
-
-function StaggerContainer({
-  children,
-  once = true,
-  reduced = false,
-}: { children: React.ReactNode; once?: boolean; reduced?: boolean | null }) {
-  return (
-    <motion.div
-      initial="hidden"
-      animate="visible"
-      variants={{
-        hidden: {},
-        visible: {
-          transition: reduced
-            ? { staggerChildren: 0, delayChildren: 0 }
-            : { staggerChildren: 0.1, delayChildren: 0.12 },
-        },
-      }}
-    >
-      {children}
-    </motion.div>
-  );
-}
-
-function StaggerItem({ children }: { children: React.ReactNode }) {
-  const reduced = useReducedMotion();
-  return (
-    <motion.div
-      variants={fieldVariants}
-      initial={reduced ? "visible" : "hidden"}
-      transition={{ duration: 0.45, ease: "easeOut" }}
-    >
-      {children}
-    </motion.div>
   );
 }
