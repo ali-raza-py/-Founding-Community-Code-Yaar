@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ChevronRight, Eye, EyeOff, AlertCircle, CheckCircle2 } from "lucide-react";
+import { motion, useReducedMotion } from "framer-motion";
+import { AlertCircle, ChevronRight, Eye, EyeOff } from "lucide-react";
 
 import { createSupabaseBrowserClient, isSupabaseConfigured } from "@/lib/supabase";
 import { communityApi } from "@/lib/api/client";
@@ -11,23 +12,25 @@ import { validateRedirectDestination } from "@/lib/auth-url";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/field";
-import { AuthLayout } from "@/components/auth/auth-layout";
-import { AuthLogo } from "@/components/auth/auth-logo";
-import { BrandVisual } from "@/components/auth/brand-visual";
+import { AuthHeader } from "@/components/auth/auth-header";
 import { Spinner } from "@/components/auth/spinner";
 import { AuthAlert } from "@/components/auth/auth-alert";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+const fieldVariants = {
+  hidden: { opacity: 0, y: 16 },
+  visible: { opacity: 1, y: 0 },
+};
+
 export default function SignInPageClient() {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const prefersReduced = useReducedMotion();
 
   const urlMessage = searchParams.get("message");
   const urlVariant = searchParams.get("variant");
 
-  // Preserve the intended destination so the user is returned there after
-  // signing in. Only same-origin relative paths are accepted.
   const redirectTo = validateRedirectDestination(
     searchParams.get("redirectTo") ?? null,
   );
@@ -40,10 +43,8 @@ export default function SignInPageClient() {
   const [isLoading, setIsLoading] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<{ email?: string; password?: string }>({});
 
-  // Stable Supabase client — created once and shared across the page.
   const supabase = useMemo(() => createSupabaseBrowserClient(), []);
 
-  // Restore persisted email when "Remember me" was previously checked.
   useEffect(() => {
     if (typeof window === "undefined") return;
     const stored = localStorage.getItem("code_yaar_auth_email");
@@ -98,7 +99,6 @@ export default function SignInPageClient() {
 
       setIsLoading(true);
 
-      // Step 1: Authenticate with Supabase Auth
       const { data, error: signInError } = await supabase.auth.signInWithPassword({
         email: emailValue,
         password,
@@ -115,7 +115,6 @@ export default function SignInPageClient() {
 
       const accessToken = data.session.access_token;
 
-      // Step 2: Verify session with the Community API backend to resolve role
       let verifiedRole:
         | "super_admin"
         | "admin"
@@ -123,27 +122,21 @@ export default function SignInPageClient() {
         | null = null;
       try {
         const result = await communityApi.session(accessToken);
-
         if (result.ok) {
           verifiedRole = result.data.user.role;
         }
       } catch {
-        // Backend unreachable — allow sign-in via Supabase with limited info.
         verifiedRole = null;
       }
 
       setIsLoading(false);
 
-      // Persist the email only when "Remember me" was checked.
       if (rememberMe) {
         localStorage.setItem("code_yaar_auth_email", emailValue);
       } else {
         localStorage.removeItem("code_yaar_auth_email");
       }
 
-      // Return the user to their intended destination, or fall back to the
-      // role-based default. `redirectTo` was already validated for open
-      // redirect safety when it was parsed.
       const defaultDestination =
         verifiedRole === "super_admin"
           ? "/admin/users"
@@ -152,155 +145,267 @@ export default function SignInPageClient() {
             : "/dashboard";
 
       const destination = redirectTo ?? defaultDestination;
-      // Fire-and-forget navigation so a navigation rejection cannot surface
-      // as an error after the Supabase session has already been established.
       void router.push(destination);
     },
-    [email, password, rememberMe, router, redirectTo],
+    [email, password, rememberMe, router, redirectTo, supabase],
   );
 
   return (
-    <AuthLayout
-      brand={
-        <div className="flex flex-col items-center gap-6 lg:gap-10 text-center">
-          <AuthLogo />
-          <h2 className="type-display text-ink text-[clamp(1.75rem,4.5vw,3rem)]">
-            Your journey starts here.
-          </h2>
-          <p className="type-body-muted max-w-[24rem]">
-            Sign in to access your Founding Community workspace.
-          </p>
-          <BrandVisual className="mt-4 lg:mt-0 w-full max-w-[26rem]" />
-          <p className="type-small text-ink-subtle mt-6 lg:mt-0">
-            Think. Build. Evolve.
-          </p>
-        </div>
-      }
-      form={
-        <form onSubmit={handleSubmit} className="space-y-6">
-          <div>
-            <h1 className="type-display text-ink">Welcome back</h1>
-            <p className="type-body-muted mt-2">
-              Sign in to continue your journey with Code Yaar.
-            </p>
-          </div>
+    <div className="flex min-h-screen flex-col bg-canvas">
+      <AuthHeader
+        opposite={{
+          href: "/auth/sign-up",
+          label: "Create an account",
+        }}
+      />
 
-          {urlMessage && (
-            <div
-              role="alert"
-              className={cn(
-                "inline-flex w-full items-center gap-3 rounded-lg border p-3 text-sm leading-relaxed mb-6",
-                urlVariant === "success"
-                  ? "border-emerald/30 bg-emerald-soft text-emerald-900"
-                  : "border-danger/30 bg-danger-soft text-danger",
-              )}
-            >
-              {urlVariant === "success" ? (
-                <CheckCircle2 className="size-5 shrink-0" />
-              ) : (
-                <AlertCircle className="size-5 shrink-0" />
-              )}
-              {urlMessage}
-            </div>
-          )}
-
-          <Field
-            label="Email address"
-            required
-            error={fieldErrors.email}
-            hint="We'll never share your address."
+      <main
+        className={cn(
+          "flex-1 flex flex-col items-center justify-center px-6 py-6",
+          "min-h-[calc(100vh-4.5rem)]",
+        )}
+      >
+        <div className="mx-auto max-w-[460px] w-full">
+          <motion.form
+            initial={prefersReduced ? { opacity: 1, y: 0 } : { opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6 }}
+            onSubmit={handleSubmit}
+            className="space-y-6"
           >
-            <Input
-              id="sign-in-email"
-              type="email"
-              placeholder="you@example.com"
-              value={email}
-              onChange={(event) => {
-                setEmail(event.currentTarget.value);
-                clearFieldError("email");
-              }}
-              required
-              autoComplete="email"
-              autoCapitalize="none"
-              disabled={isLoading}
-              className="h-13 pr-10"
-            />
-          </Field>
-
-          <Field label="Password" required error={fieldErrors.password}>
-            <div className="relative">
-              <Input
-                id="sign-in-password"
-                type={showPassword ? "text" : "password"}
-                placeholder="••••••••"
-                value={password}
-                onChange={(event) => {
-                  setPassword(event.currentTarget.value);
-                  clearFieldError("password");
-                }}
-                required
-                autoComplete="current-password"
-                disabled={isLoading}
-                className="h-13 pr-12"
-              />
-              <button
-                type="button"
-                onClick={() => setShowPassword((current) => !current)}
-                disabled={isLoading}
-                aria-label={showPassword ? "Hide password" : "Show password"}
-                className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-ink-muted disabled:opacity-50 hover:text-emerald focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald rounded-md transition-colors"
+            <div className="text-center">
+              <motion.h1
+                initial={prefersReduced ? { opacity: 1, y: 0 } : { opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5, delay: 0.05 }}
+                className="type-display text-ink"
               >
-                {showPassword ? <EyeOff className="size-5" /> : <Eye className="size-5" />}
-              </button>
+                Welcome back
+              </motion.h1>
+              <motion.p
+                initial={prefersReduced ? { opacity: 1, y: 0 } : { opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5, delay: 0.1 }}
+                className="type-body-muted mt-2"
+              >
+                Sign in to continue your journey with Code Yaar.
+              </motion.p>
             </div>
-          </Field>
 
-          <div className="flex items-center justify-between">
-            <label className="flex items-center gap-2 cursor-pointer select-none text-sm disabled:opacity-50">
-              <input
-                id="remember-me"
-                type="checkbox"
-                checked={rememberMe}
-                onChange={(event) => setRememberMe(event.currentTarget.checked)}
-                disabled={isLoading}
-                className="rounded border-line text-emerald focus-visible:ring-emerald shrink-0 mt-[1px]"
-              />
-              Remember me
-            </label>
-            <Link
-              href="/auth/forgot-password"
-              className="type-small text-emerald hover:underline font-medium"
-            >
-              Forgot password?
-            </Link>
-          </div>
-
-          {error && <AuthAlert>{error}</AuthAlert>}
-
-          <Button type="submit" disabled={isLoading} className="w-full h-13">
-            {isLoading ? (
-              <>
-                <Spinner className="mr-2 size-3" /> Signing in…
-              </>
-            ) : (
-              <>
-                Sign in <ChevronRight className="size-4 ml-1" />
-              </>
+            {urlMessage && (
+              <motion.div
+                initial={prefersReduced ? { opacity: 1 } : { opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.4 }}
+                role="alert"
+                className={cn(
+                  "inline-flex w-full items-center gap-3 rounded-lg border p-3 text-sm leading-relaxed mb-6",
+                  urlVariant === "success"
+                    ? "border-emerald/30 bg-emerald-soft text-emerald-900"
+                    : "border-danger/30 bg-danger-soft text-danger",
+                )}
+              >
+                {urlVariant === "success" ? (
+                  <motion.span
+                    initial={{ scale: 0 }}
+                    animate={{ scale: 1 }}
+                    transition={{ type: "spring", stiffness: 400, damping: 17 }}
+                    className="size-5 shrink-0 text-emerald"
+                    aria-hidden="true"
+                  >
+                    ✓
+                  </motion.span>
+                ) : (
+                  <motion.span
+                    initial={{ scale: 0 }}
+                    animate={{ scale: 1 }}
+                    transition={{ type: "spring", stiffness: 400, damping: 17 }}
+                    className="size-5 shrink-0 text-danger"
+                    aria-hidden="true"
+                  >
+                    !
+                  </motion.span>
+                )}
+                <span>{urlMessage}</span>
+              </motion.div>
             )}
-          </Button>
 
-          <p className="mt-8 text-center type-body text-ink-muted">
-            Don&rsquo;t have an account?{" "}
-            <Link
-              href="/auth/sign-up"
-              className="text-emerald hover:underline font-medium"
-            >
-              Create one
-            </Link>
-            .
-          </p>
-        </form>
-      }
-    />
+            {error && (
+              <motion.div
+                initial={prefersReduced ? { opacity: 1 } : { opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.4 }}
+                role="alert"
+                className="flex items-start gap-3 rounded-lg border border-danger/30 bg-danger-soft p-3.5 text-sm text-danger"
+              >
+                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-danger" aria-hidden="true" />
+                <span>{error}</span>
+              </motion.div>
+            )}
+
+            <StaggerContainer once={false} reduced={prefersReduced}>
+              <StaggerItem>
+                <Field
+                  label="Email address"
+                  required
+                  error={fieldErrors.email}
+                  hint="We'll never share your address."
+                >
+                  <Input
+                    id="sign-in-email"
+                    type="email"
+                    placeholder="you@example.com"
+                    value={email}
+                    onChange={(event) => {
+                      setEmail(event.currentTarget.value);
+                      clearFieldError("email");
+                    }}
+                    required
+                    autoComplete="email"
+                    autoCapitalize="none"
+                    disabled={isLoading}
+                    className="h-13 pr-10"
+                  />
+                  {fieldErrors.email && (
+                    <p className="text-[0.8125rem] text-danger font-medium" role="alert">
+                      {fieldErrors.email}
+                    </p>
+                  )}
+                </Field>
+              </StaggerItem>
+
+              <StaggerItem>
+                <Field label="Password" required error={fieldErrors.password}>
+                  <div className="relative">
+                    <Input
+                      id="sign-in-password"
+                      type={showPassword ? "text" : "password"}
+                      placeholder="••••••••"
+                      value={password}
+                      onChange={(event) => {
+                        setPassword(event.currentTarget.value);
+                        clearFieldError("password");
+                      }}
+                      required
+                      autoComplete="current-password"
+                      disabled={isLoading}
+                      className="h-13 pr-12"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword((current) => !current)}
+                      disabled={isLoading}
+                      aria-label={showPassword ? "Hide password" : "Show password"}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-ink-muted disabled:opacity-50 hover:text-emerald focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald rounded-md transition-colors"
+                    >
+                      {showPassword ? <EyeOff className="size-5" /> : <Eye className="size-5" />}
+                    </button>
+                  </div>
+                  {fieldErrors.password && (
+                    <p className="text-[0.8125rem] text-danger font-medium" role="alert">
+                      {fieldErrors.password}
+                    </p>
+                  )}
+                </Field>
+              </StaggerItem>
+
+              <StaggerItem>
+                <div className="flex items-center justify-between">
+                  <label className="flex items-center gap-2 cursor-pointer select-none text-sm disabled:opacity-50">
+                    <input
+                      id="remember-me"
+                      type="checkbox"
+                      checked={rememberMe}
+                      onChange={(event) => setRememberMe(event.currentTarget.checked)}
+                      disabled={isLoading}
+                      className="rounded border-line text-emerald focus-visible:ring-emerald shrink-0 mt-[1px]"
+                    />
+                    Remember me
+                  </label>
+                  <Link
+                    href="/auth/forgot-password"
+                    className="type-small text-emerald hover:underline font-medium transition-colors"
+                  >
+                    Forgot password?
+                  </Link>
+                </div>
+              </StaggerItem>
+
+              <StaggerItem>
+                <Button type="submit" disabled={isLoading} className="w-full h-13">
+                  {isLoading ? (
+                    <>
+                      <Spinner className="mr-2 size-3" /> Signing in…
+                    </>
+                  ) : (
+                    <>
+                      Sign in <ChevronRight className="size-4 ml-1" />
+                    </>
+                  )}
+                </Button>
+              </StaggerItem>
+
+              <StaggerItem>
+                <motion.p
+                  initial={prefersReduced ? { opacity: 1 } : { opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.4 }}
+                  className="mt-8 text-center type-body text-ink-muted"
+                >
+                  Don&rsquo;t have an account?{" "}
+                  <Link
+                    href="/auth/sign-up"
+                    className="text-emerald hover:underline font-medium transition-colors"
+                  >
+                    Create one
+                  </Link>
+                  .
+                </motion.p>
+              </StaggerItem>
+            </StaggerContainer>
+          </motion.form>
+        </div>
+      </main>
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Stagger container for staggered form-field entrance.               */
+/* ------------------------------------------------------------------ */
+
+function StaggerContainer({
+  children,
+  once = true,
+  reduced = false,
+}: { children: React.ReactNode; once?: boolean; reduced?: boolean | null }) {
+  return (
+    <motion.div
+      initial="hidden"
+      animate="visible"
+      variants={{
+        hidden: {},
+        visible: {
+          transition: reduced
+            ? { staggerChildren: 0, delayChildren: 0 }
+            : { staggerChildren: 0.09, delayChildren: 0.1 },
+        },
+      }}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
+function StaggerItem({ children }: { children: React.ReactNode }) {
+  const reduced = useReducedMotion();
+  return (
+    <motion.div
+      variants={fieldVariants}
+      initial={reduced ? "visible" : "hidden"}
+      transition={{ duration: 0.45, ease: "easeOut" }}
+    >
+      {children}
+    </motion.div>
   );
 }
