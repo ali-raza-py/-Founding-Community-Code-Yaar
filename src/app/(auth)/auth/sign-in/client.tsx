@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { AlertCircle, ChevronRight, Eye, EyeOff } from "lucide-react";
 
 import { createSupabaseBrowserClient, isSupabaseConfigured } from "@/lib/supabase";
@@ -17,16 +17,21 @@ import { AuthAlert } from "@/components/auth/auth-alert";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-export default function SignInPageClient() {
+export default function SignInPageClient({
+  initialMessage,
+  initialVariant,
+  initialRedirectTo,
+}: {
+  initialMessage?: string;
+  initialVariant?: string;
+  initialRedirectTo?: string;
+}) {
   const router = useRouter();
-  const searchParams = useSearchParams();
 
-  const urlMessage = searchParams.get("message");
-  const urlVariant = searchParams.get("variant");
+  const urlMessage = initialMessage;
+  const urlVariant = initialVariant;
 
-  const redirectTo = validateRedirectDestination(
-    searchParams.get("redirectTo") ?? null,
-  );
+  const redirectTo = validateRedirectDestination(initialRedirectTo ?? null);
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
