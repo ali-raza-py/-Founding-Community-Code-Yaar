@@ -3,16 +3,27 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Eye, EyeOff, Mail, RefreshCw } from "lucide-react";
+import { motion, useReducedMotion } from "framer-motion";
+import {
+  AlertCircle,
+  Code,
+  Code2,
+  Eye,
+  EyeOff,
+  GitBranch,
+  Mail,
+  RefreshCw,
+  Users,
+} from "lucide-react";
 
 import { createSupabaseBrowserClient, isSupabaseConfigured } from "@/lib/supabase";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/field";
 import { AuthLayout } from "@/components/auth/auth-layout";
 import { AuthLogo } from "@/components/auth/auth-logo";
 import { BrandVisual } from "@/components/auth/brand-visual";
 import { Spinner } from "@/components/auth/spinner";
-import { AuthAlert } from "@/components/auth/auth-alert";
+import { cn } from "@/lib/utils";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -35,8 +46,57 @@ function passwordStrength(value: string) {
 
 type FormField = "fullName" | "email" | "password" | "confirmPassword" | "terms";
 
+const fieldVariants = {
+  hidden: { opacity: 0, y: 16 },
+  visible: { opacity: 1, y: 0 },
+};
+
+const PASSWORD_REQUIREMENTS = [
+  { id: "length", label: "At least 8 characters", test: (value: string) => value.length >= 8 },
+  { id: "lowercase", label: "One lowercase letter", test: (value: string) => /[a-z]/.test(value) },
+  { id: "uppercase", label: "One uppercase letter", test: (value: string) => /[A-Z]/.test(value) },
+  { id: "digit", label: "One number", test: (value: string) => /\d/.test(value) },
+  { id: "symbol", label: "One special character", test: (value: string) => /[^A-Za-z0-9]/.test(value) },
+] as const;
+
+const FLOAT_ICONS = [
+  { icon: Code, label: "Write code" },
+  { icon: Users, label: "Community" },
+  { icon: Code2, label: "Build" },
+  { icon: GitBranch, label: "Collaborate" },
+  { icon: Mail, label: "Learn" },
+] as const;
+
+function FloatingIcons() {
+  const prefersReduced = useReducedMotion();
+  return (
+    <div className="flex flex-wrap justify-center gap-3 md:gap-5">
+      {FLOAT_ICONS.map(({ icon: Icon, label }, index) => {
+        const delay = (index * 0.75) % 4;
+        return (
+          <motion.span
+            key={label}
+            className="relative size-9 rounded-xl border border-line bg-surface p-1.5 text-emerald shadow-sm"
+            animate={prefersReduced ? {} : { y: [0, -12, 0] }}
+            transition={{
+              duration: 7,
+              repeat: Infinity,
+              ease: "easeInOut",
+              delay,
+            }}
+            aria-label={label}
+          >
+            <Icon className="size-5 mx-auto" />
+          </motion.span>
+        );
+      })}
+    </div>
+  );
+}
+
 export default function SignUpPage() {
   const router = useRouter();
+  const prefersReduced = useReducedMotion();
 
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
@@ -44,7 +104,7 @@ export default function SignUpPage() {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [terms, setTerms] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [showConfirmPassword, setConfirmRevealed] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [emailConfirmationSent, setEmailConfirmationSent] = useState(false);
@@ -54,6 +114,8 @@ export default function SignUpPage() {
   const [resendMessage, setResendMessage] = useState<string | null>(null);
   const [resendCooldownUntil, setResendCooldownUntil] = useState(0);
   const [tick, setTick] = useState(0);
+  const [passwordFocused, setPasswordFocused] = useState(false);
+  const [confirmFocused, setConfirmFocused] = useState(false);
 
   const RESEND_COOLDOWN_MS = 60_000;
 
@@ -65,9 +127,7 @@ export default function SignUpPage() {
     terms: undefined as unknown as string,
   });
 
-  // Stable Supabase client reference — created once, not on every render.
   const supabase = useMemo(() => createSupabaseBrowserClient(), []);
-
   const strength = useMemo(() => passwordStrength(password), [password]);
 
   const clearFieldError = (field: FormField) => {
@@ -134,8 +194,6 @@ export default function SignUpPage() {
     return !invalid;
   };
 
-  // Tick every second while the resend cooldown is active so the countdown
-  // shown to the user stays current.
   useEffect(() => {
     if (resendCooldownUntil === 0) return;
     const id = setInterval(() => setTick(Date.now()), 1000);
@@ -210,15 +268,11 @@ export default function SignUpPage() {
         setIsLoading(false);
 
         if (signUpError) {
-          // Show the actual Supabase error so users know what went wrong
-          // (e.g., email already registered, weak password, etc.)
           setError(signUpError.message);
           return;
         }
 
         if (data?.user) {
-          // When email confirmations are disabled the account is signed in
-          // immediately — otherwise show the confirmation screen.
           if (data.session) {
             void router.replace("/dashboard");
             return;
@@ -227,7 +281,6 @@ export default function SignUpPage() {
         }
       } catch (err) {
         setIsLoading(false);
-        // Surface the underlying error instead of a generic message
         setError(
           err instanceof Error
             ? err.message
@@ -268,22 +321,64 @@ export default function SignUpPage() {
       <AuthLayout
         brand={
           <div className="flex flex-col items-center gap-6 lg:gap-10 text-center">
-            <AuthLogo />
-            <h1 className="type-display text-ink">Check your inbox</h1>
-            <p className="type-body-muted max-w-[22rem]">
+            <motion.div
+              initial={{ scale: 0.8, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              transition={{ duration: 0.5, type: "spring", stiffness: 300, damping: 30 }}
+              className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-emerald-soft text-emerald"
+              aria-hidden="true"
+            >
+              <Mail className="h-7 w-7" />
+            </motion.div>
+            <motion.h1
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.1 }}
+              className="mt-6 type-display text-ink"
+            >
+              Check your inbox
+            </motion.h1>
+            <motion.p
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.2 }}
+              className="type-body-muted max-w-[22rem] text-center"
+            >
               We&rsquo;ve sent a verification link to your email address. Verify your email to activate your Code Yaar account.
-            </p>
-            <p className="type-caption text-ink-subtle mt-2">{email}</p>
+            </motion.p>
+            <motion.p
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.3 }}
+              className="mt-2 type-caption text-ink-subtle text-center"
+            >
+              {email}
+            </motion.p>
           </div>
         }
         form={
-          <div className="flex flex-col items-center justify-center text-center space-y-4 pt-6">
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.5 }}
+            className="flex flex-col items-center justify-center text-center space-y-4 pt-6"
+          >
             {resendStatus === "sent" && secondsRemaining > 0 ? (
-              <div className="rounded-lg border border-emerald/30 bg-emerald-soft p-4 text-emerald-900">
+              <motion.div
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="rounded-lg border border-emerald/30 bg-emerald-soft p-4 text-emerald-900"
+              >
                 <p className="text-sm font-medium">{resendMessage}</p>
-              </div>
+              </motion.div>
             ) : resendStatus === "error" ? (
-              <AuthAlert>{resendMessage}</AuthAlert>
+              <motion.div
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="rounded-lg border border-danger/30 bg-danger-soft p-4 text-danger"
+              >
+                <p className="text-sm font-medium">{resendMessage}</p>
+              </motion.div>
             ) : null}
 
             <Button
@@ -307,7 +402,12 @@ export default function SignUpPage() {
               )}
             </Button>
 
-            <p className="mt-8 text-center type-body text-ink-muted">
+            <motion.p
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.4, delay: 0.2 }}
+              className="mt-8 text-center type-body text-ink-muted"
+            >
               Already verified?{" "}
               <Link
                 href="/auth/sign-in"
@@ -316,8 +416,8 @@ export default function SignUpPage() {
                 Go to sign in
               </Link>
               .
-            </p>
-          </div>
+            </motion.p>
+          </motion.div>
         }
       />
     );
@@ -326,195 +426,403 @@ export default function SignUpPage() {
   return (
     <AuthLayout
       brand={
-        <div className="flex flex-col items-center gap-6 lg:gap-10 text-center">
-          <AuthLogo />
-          <h2 className="type-display text-ink text-[clamp(1.75rem,4.5vw,3rem)]">
-            Join the Community
-          </h2>
-          <p className="type-body-muted max-w-[24rem]">
-            Create your account and become part of the Code Yaar community.
-          </p>
-          <BrandVisual className="mt-4 lg:mt-0 w-full max-w-[26rem]" />
-          <p className="type-small text-ink-subtle mt-6 lg:mt-0">
+        <div className="flex flex-col items-center gap-8 lg:gap-12 text-center">
+          <motion.div
+            initial={prefersReduced ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0.92 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.7 }}
+            className="mb-2"
+          >
+            <AuthLogo />
+          </motion.div>
+          <motion.h2
+            initial={prefersReduced ? { opacity: 1, y: 0 } : { opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.7, delay: 0.1 }}
+            className="type-display text-ink text-[clamp(1.75rem,4.5vw,3rem)]"
+          >
+            Build your journey with us.
+          </motion.h2>
+          <motion.p
+            initial={prefersReduced ? { opacity: 1, y: 0 } : { opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.7, delay: 0.2 }}
+            className="type-body-muted max-w-[26rem]"
+          >
+            Learn, collaborate, create and grow alongside a community of aspiring developers.
+          </motion.p>
+          <motion.div
+            initial={prefersReduced ? { opacity: 1 } : { opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.7, delay: 0.32 }}
+            className="mt-4"
+          >
+            <BrandVisual className="w-full max-w-[30rem]" />
+          </motion.div>
+          <FloatingIcons />
+          <motion.p
+            initial={prefersReduced ? { opacity: 1, y: 0 } : { opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.42 }}
+            className="mt-4 type-small text-ink-subtle font-medium tracking-widest"
+          >
             Think. Build. Evolve.
-          </p>
+          </motion.p>
         </div>
       }
       form={
-        <form onSubmit={handleSubmit} className="space-y-6">
-          <div>
-            <h1 className="type-display text-ink">Join the Community</h1>
-            <p className="type-body-muted mt-2">
-              Create your account and become part of the Code Yaar community.
-            </p>
+        <motion.form
+          initial={prefersReduced ? { opacity: 1, y: 0 } : { opacity: 0, y: 18 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.7 }}
+          onSubmit={handleSubmit}
+          className="space-y-6"
+        >
+          <div className="text-center">
+            <motion.h1
+              initial={prefersReduced ? { opacity: 1, y: 0 } : { opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, delay: 0.05 }}
+              className="type-display text-ink"
+            >
+              Create your account
+            </motion.h1>
+            <motion.p
+              initial={prefersReduced ? { opacity: 1, y: 0 } : { opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, delay: 0.12 }}
+              className="type-body-muted mt-2"
+            >
+              Your next chapter in technology starts here.
+            </motion.p>
           </div>
 
-          <Field label="Full name" required error={fieldErrors.fullName}>
-            <Input
-              id="sign-up-full-name"
-              type="text"
-              placeholder="Jane Smith"
-              value={fullName}
-              onChange={(event) => {
-                setFullName(event.currentTarget.value);
-                clearFieldError("fullName");
-              }}
-              required
-              autoComplete="name"
-              disabled={isLoading}
-              className="h-13"
-            />
-          </Field>
+          {error && (
+            <motion.div
+              initial={prefersReduced ? { opacity: 1 } : { opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.4 }}
+              role="alert"
+              className="flex items-start gap-3 rounded-lg border border-danger/30 bg-danger-soft p-3.5 text-sm text-danger"
+            >
+              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-danger" aria-hidden="true" />
+              <span>{error}</span>
+            </motion.div>
+          )}
 
-          <Field label="Email address" required error={fieldErrors.email}>
-            <Input
-              id="sign-up-email"
-              type="email"
-              placeholder="you@example.com"
-              value={email}
-              onChange={(event) => {
-                setEmail(event.currentTarget.value);
-                clearFieldError("email");
-              }}
-              required
-              autoComplete="email"
-              autoCapitalize="none"
-              disabled={isLoading}
-              className="h-13"
-            />
-          </Field>
+          <StaggerContainer once={false} reduced={prefersReduced}>
+            <StaggerItem>
+              <Field label="Full name" required error={fieldErrors.fullName}>
+                <Input
+                  id="sign-up-full-name"
+                  type="text"
+                  placeholder="Jane Smith"
+                  value={fullName}
+                  onChange={(event) => {
+                    setFullName(event.currentTarget.value);
+                    clearFieldError("fullName");
+                  }}
+                  required
+                  autoComplete="name"
+                  disabled={isLoading}
+                  className="h-13"
+                />
+                {fieldErrors.fullName && (
+                  <p className="text-[0.8125rem] text-danger font-medium" role="alert">
+                    {fieldErrors.fullName}
+                  </p>
+                )}
+              </Field>
+            </StaggerItem>
 
-          <Field label="Password" required error={fieldErrors.password}>
-            <div className="relative">
-              <Input
-                id="sign-up-password"
-                type={showPassword ? "text" : "password"}
-                placeholder="••••••••"
-                value={password}
-                onChange={(event) => {
-                  setPassword(event.currentTarget.value);
-                  clearFieldError("password");
-                }}
-                required
-                autoComplete="new-password"
-                disabled={isLoading}
-                className="h-13 pr-12"
-              />
-              <button
-                type="button"
-                onClick={() => setShowPassword((current) => !current)}
-                disabled={isLoading}
-                aria-label={showPassword ? "Hide password" : "Show password"}
-                className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-ink-muted disabled:opacity-50 hover:text-emerald focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald rounded-md transition-colors"
-              >
-                {showPassword ? <EyeOff className="size-5" /> : <Eye className="size-5" />}
-              </button>
-            </div>
-            <div className="mt-2 flex h-4 items-center gap-1">
-              <span
-                className="flex-1 h-[2px] rounded-full overflow-hidden"
-                aria-hidden="true"
-              >
-                {[0, 1, 2, 3].map((index) => (
-                  <span
-                    key={index}
-                    className={`inline-block h-full w-1/4 ${
-                      index < strength.score
-                        ? strength.color
-                        : "border border-line bg-transparent"
-                    }`}
+            <StaggerItem>
+              <Field label="Email address" required error={fieldErrors.email}>
+                <Input
+                  id="sign-up-email"
+                  type="email"
+                  placeholder="you@example.com"
+                  value={email}
+                  onChange={(event) => {
+                    setEmail(event.currentTarget.value);
+                    clearFieldError("email");
+                  }}
+                  required
+                  autoComplete="email"
+                  autoCapitalize="none"
+                  disabled={isLoading}
+                  className="h-13"
+                />
+                {fieldErrors.email && (
+                  <p className="text-[0.8125rem] text-danger font-medium" role="alert">
+                    {fieldErrors.email}
+                  </p>
+                )}
+              </Field>
+            </StaggerItem>
+
+            <StaggerItem>
+              <Field label="Password" required error={fieldErrors.password}>
+                <div className="relative">
+                  <Input
+                    id="sign-up-password"
+                    type={showPassword ? "text" : "password"}
+                    placeholder="••••••••"
+                    value={password}
+                    onChange={(event) => {
+                      setPassword(event.currentTarget.value);
+                      clearFieldError("password");
+                    }}
+                    onFocus={() => setPasswordFocused(true)}
+                    onBlur={() => setPasswordFocused(false)}
+                    required
+                    autoComplete="new-password"
+                    disabled={isLoading}
+                    className="h-13 pr-12"
                   />
-                ))}
-              </span>
-            </div>
-            <p className={`mt-1 type-caption font-medium ${strength.color}`}>
-              {strength.label}
-            </p>
-          </Field>
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((current) => !current)}
+                    disabled={isLoading}
+                    aria-label={showPassword ? "Hide password" : "Show password"}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-ink-muted disabled:opacity-50 hover:text-emerald focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald rounded-md transition-colors"
+                  >
+                    {showPassword ? <EyeOff className="size-5" /> : <Eye className="size-5" />}
+                  </button>
+                </div>
+                {(passwordFocused || password.length > 0) && (
+                  <div className="mt-3 space-y-2">
+                    <div className="mt-1 flex h-3.5 items-center gap-1">
+                      <span
+                        className="flex-1 h-[2px] rounded-full overflow-hidden"
+                        aria-hidden="true"
+                      >
+                        {[0, 1, 2, 3].map((index) => (
+                          <span
+                            key={index}
+                            className={`inline-block h-full w-1/4 ${
+                              index < strength.score
+                                ? strength.color
+                                : "border border-line bg-transparent"
+                            }`}
+                          />
+                        ))}
+                      </span>
+                    </div>
+                    <motion.p
+                      initial={{ opacity: 0, y: 6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.2 }}
+                      className={`mt-1 type-caption font-medium ${strength.color}`}
+                    >
+                      {strength.label}
+                    </motion.p>
+                    <div className="space-y-1">
+                      {PASSWORD_REQUIREMENTS.map(({ id, label, test }) => {
+                        const met = test(password);
+                        return (
+                          <motion.div
+                            key={id}
+                            initial={{ opacity: 0, x: -6 }}
+                            animate={{ opacity: met ? 1 : 0.5, x: 0 }}
+                            transition={{ duration: 0.18 }}
+                            className="flex items-center gap-2"
+                          >
+                            <span
+                              className={cn(
+                                "shrink-0 size-4 rounded-full flex items-center justify-center font-mono text-[0.65rem] font-bold",
+                                met
+                                  ? "bg-emerald text-white"
+                                  : "border border-line bg-transparent text-ink-muted",
+                              )}
+                              aria-hidden="true"
+                            >
+                              {met ? "✓" : ""}
+                            </span>
+                            <span
+                              className={cn(
+                                "text-[0.75rem] leading-none",
+                                met ? "text-emerald-900 font-medium" : "text-ink-muted",
+                              )}
+                            >
+                              {label}
+                            </span>
+                          </motion.div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+                {fieldErrors.password && (
+                  <p className="text-[0.8125rem] text-danger font-medium" role="alert">
+                    {fieldErrors.password}
+                  </p>
+                )}
+              </Field>
+            </StaggerItem>
 
-          <Field label="Confirm password" required error={fieldErrors.confirmPassword}>
-            <div className="relative">
-              <Input
-                id="sign-up-confirm-password"
-                type={showConfirmPassword ? "text" : "password"}
-                placeholder="••••••••"
-                value={confirmPassword}
-                onChange={(event) => {
-                  setConfirmPassword(event.currentTarget.value);
-                  clearFieldError("confirmPassword");
-                }}
-                required
-                autoComplete="new-password"
-                disabled={isLoading}
-                className="h-13 pr-12"
-              />
-              <button
-                type="button"
-                onClick={() => setShowConfirmPassword((current) => !current)}
-                disabled={isLoading}
-                aria-label={showConfirmPassword ? "Hide password" : "Show password"}
-                className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-ink-muted disabled:opacity-50 hover:text-emerald focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald rounded-md transition-colors"
+            <StaggerItem>
+              <Field label="Confirm password" required error={fieldErrors.confirmPassword}>
+                <div className="relative">
+                  <Input
+                    id="sign-up-confirm-password"
+                    type={showConfirmPassword ? "text" : "password"}
+                    placeholder="••••••••"
+                    value={confirmPassword}
+                    onChange={(event) => {
+                      setConfirmPassword(event.currentTarget.value);
+                      clearFieldError("confirmPassword");
+                    }}
+                    onFocus={() => setConfirmFocused(true)}
+                    onBlur={() => setConfirmFocused(false)}
+                    required
+                    autoComplete="new-password"
+                    disabled={isLoading}
+                    className="h-13 pr-12"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setConfirmRevealed((current) => !current)}
+                    disabled={isLoading}
+                    aria-label={showConfirmPassword ? "Hide password" : "Show password"}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-ink-muted disabled:opacity-50 hover:text-emerald focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald rounded-md transition-colors"
+                  >
+                    {showConfirmPassword ? <EyeOff className="size-5" /> : <Eye className="size-5" />}
+                  </button>
+                </div>
+                {(confirmFocused || confirmPassword.length > 0) && password.length > 0 && (
+                  <motion.p
+                    initial={{ opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.2 }}
+                    className={`mt-1 type-caption font-medium ${
+                      password === confirmPassword ? "text-emerald" : "text-ink-muted"
+                    }`}
+                  >
+                    {password === confirmPassword ? "Passwords match" : "Passwords do not match"}
+                  </motion.p>
+                )}
+                {fieldErrors.confirmPassword && (
+                  <p className="text-[0.8125rem] text-danger font-medium" role="alert">
+                    {fieldErrors.confirmPassword}
+                  </p>
+                )}
+              </Field>
+            </StaggerItem>
+
+            <StaggerItem>
+              <div className="flex items-start gap-2.5">
+                <input
+                  id="terms"
+                  type="checkbox"
+                  checked={terms}
+                  onChange={(event) => {
+                    setTerms(event.currentTarget.checked);
+                    clearFieldError("terms");
+                  }}
+                  required
+                  disabled={isLoading}
+                  className="rounded border-line text-emerald focus-visible:ring-emerald mt-[3px] shrink-0"
+                />
+                <label htmlFor="terms" className="text-sm leading-relaxed cursor-pointer text-ink disabled:opacity-50 select-none">
+                  I agree to the{" "}
+                  <Link
+                    href="/privacy"
+                    className="text-emerald hover:underline font-medium"
+                  >
+                    Terms &amp; Conditions
+                  </Link>
+                  .
+                </label>
+              </div>
+              {fieldErrors.terms && (
+                <p className="ml-6 mt-1 text-[0.8125rem] text-danger font-medium" role="alert">
+                  {fieldErrors.terms}
+                </p>
+              )}
+            </StaggerItem>
+
+            <StaggerItem>
+              <motion.button
+                type="submit"
+                disabled={isLoading || !terms}
+                whileHover={{ scale: 1.02 }}
+                whileTap={{ scale: 0.97 }}
+                transition={{ type: "spring", stiffness: 420, damping: 18 }}
+                className={cn(
+                  buttonVariants({ variant: "primary", size: "lg" }),
+                  "w-full h-13",
+                )}
               >
-                {showConfirmPassword ? <EyeOff className="size-5" /> : <Eye className="size-5" />}
-              </button>
-            </div>
-          </Field>
+                {isLoading ? (
+                  <>
+                    <Spinner className="mr-2 size-3" /> Creating account…
+                  </>
+                ) : (
+                  <>
+                    Create Account
+                  </>
+                )}
+              </motion.button>
+            </StaggerItem>
+          </StaggerContainer>
 
-          <div className="flex items-start gap-2">
-            <input
-              id="terms"
-              type="checkbox"
-              checked={terms}
-              onChange={(event) => {
-                setTerms(event.currentTarget.checked);
-                clearFieldError("terms");
-              }}
-              required
-              disabled={isLoading}
-              className="rounded border-line text-emerald focus-visible:ring-emerald mt-[3px] shrink-0"
-            />
-            <label htmlFor="terms" className="text-sm leading-relaxed cursor-pointer text-ink disabled:opacity-50">
-              I agree to the{" "}
-              <Link
-                href="/privacy"
-                className="text-emerald hover:underline font-medium"
-              >
-                Terms &amp; Conditions
-              </Link>
-              .
-            </label>
-          </div>
-
-          {error && <AuthAlert>{error}</AuthAlert>}
-
-          <Button
-            type="submit"
-            disabled={isLoading || !terms}
-            className="w-full h-13"
+          <motion.p
+            initial={prefersReduced ? { opacity: 1 } : { opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.4, delay: 0.2 }}
+            className="mt-8 text-center type-body text-ink-muted"
           >
-            {isLoading ? (
-              <>
-                <Spinner className="mr-2 size-3" /> Creating account…
-              </>
-            ) : (
-              <>
-                Create Account
-              </>
-            )}
-          </Button>
-
-          <p className="mt-8 text-center type-body text-ink-muted">
             Already have an account?{" "}
             <Link
               href="/auth/sign-in"
-              className="text-emerald hover:underline font-medium"
+              className="text-emerald hover:underline font-medium transition-colors"
             >
               Sign in
             </Link>
             .
-          </p>
-        </form>
+          </motion.p>
+        </motion.form>
       }
     />
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Stagger container for staggered form-field entrance.               */
+/* ------------------------------------------------------------------ */
+
+function StaggerContainer({
+  children,
+  once = true,
+  reduced = false,
+}: { children: React.ReactNode; once?: boolean; reduced?: boolean | null }) {
+  return (
+    <motion.div
+      initial="hidden"
+      animate="visible"
+      variants={{
+        hidden: {},
+        visible: {
+          transition: reduced
+            ? { staggerChildren: 0, delayChildren: 0 }
+            : { staggerChildren: 0.1, delayChildren: 0.12 },
+        },
+      }}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
+function StaggerItem({ children }: { children: React.ReactNode }) {
+  const reduced = useReducedMotion();
+  return (
+    <motion.div
+      variants={fieldVariants}
+      initial={reduced ? "visible" : "hidden"}
+      transition={{ duration: 0.45, ease: "easeOut" }}
+    >
+      {children}
+    </motion.div>
   );
 }

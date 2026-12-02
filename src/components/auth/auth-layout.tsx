@@ -44,7 +44,7 @@ export function AuthLayout({ brand, form }: AuthLayoutProps) {
         {/* Form column — first in DOM so it appears first on mobile */}
         <main
           className={cn(
-            "z-20 flex flex-col items-center justify-center px-6 py-6 lg:py-0 lg:order-2 lg:w-[55%]",
+            "z-20 flex flex-col items-center justify-center px-6 py-6 lg:py-0 lg:order-2 lg:w-[52%]",
           )}
         >
           <div className="mx-auto max-w-[460px] w-full">
@@ -55,7 +55,7 @@ export function AuthLayout({ brand, form }: AuthLayoutProps) {
         {/* Brand visual column */}
         <aside
           className={cn(
-            "relative z-10 w-full flex flex-col lg:flex-1 lg:order-1 lg:w-[45%]",
+            "relative z-10 w-full flex flex-col lg:flex-1 lg:order-1 lg:w-[48%]",
             "px-6 py-6 lg:px-10 lg:py-16 text-ink",
           )}
         >
